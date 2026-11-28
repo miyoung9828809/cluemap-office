@@ -1135,6 +1135,15 @@ footer{max-width:1120px;margin:0 auto;padding:18px 16px 30px}
     }
   });
 
+  window.addEventListener("hashchange", function(){
+    var h = (location.hash||"").replace("#","");
+    if(h && roomById(h)){
+      if(h !== current){ current = h; renderTabs(); renderRoom(h); window.scrollTo({top:0}); }
+    }else if(!h && current){
+      current = ""; renderTabs(); renderHome(); window.scrollTo({top:0});
+    }
+  });
+
   function todayStr(){
     var d = new Date();
     var w = ["일","월","화","수","목","금","토"][d.getDay()];
