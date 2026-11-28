@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="클루맵 과목별 방">
+<meta name="description" content="클루맵 비서실 과목별 방 — 국어·수학·과학·사회·한국사·세계사의 단원 목차와 생성·검수 현황">
+<title>📚 클루맵 과목별 방</title>
+<style>
+:root{
+  --cream:#FBF5E8; --cream-2:#F7EFDD; --paper:#FFFDF7;
+  --line:#E8DCC4; --line-soft:#F1E8D6;
+  --ink:#4B4234; --ink-mid:#6E6353; --ink-soft:#9A8F7C;
+  --terra:#BE6E48; --olive:#7E8C5E; --slate:#5E7B8A; --gold:#C9A24A; --plum:#A5717F;
+  --green:#5F8A5A; --blue:#4E7FA6;
+  --shadow:0 1px 2px rgba(120,100,70,.05), 0 10px 22px rgba(120,100,70,.06);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Noto Sans",sans-serif;
+  color:var(--ink);line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 480px at 12% -8%, #FFF9EC 0%, rgba(255,249,236,0) 62%),
+    radial-gradient(760px 420px at 96% 4%, #FDF2DC 0%, rgba(253,242,220,0) 60%),
+    var(--cream);
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:40;background:rgba(251,245,232,.93);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{max-width:1120px;margin:0 auto;padding:11px 16px 0}
+.brand-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.back{
+  font-size:12px;font-weight:800;color:var(--ink-mid);text-decoration:none;
+  border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;white-space:nowrap;
+}
+.back:active{transform:scale(.97)}
+.brand{font-size:18px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand small{font-size:10.5px;font-weight:700;color:var(--ink-soft);letter-spacing:0;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.today{margin-left:auto;font-size:11.5px;color:var(--ink-soft);font-weight:700}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:9px 0 10px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  white-space:nowrap;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-mid);flex:0 0 auto;
+}
+.tab.on{background:var(--ink);color:#FFF9EA;border-color:var(--ink)}
+.tab.common{border-style:dashed}
+
+/* ---------- home ---------- */
+main{padding:16px 0 0}
+.hero{margin:2px 2px 12px}
+.hero h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.hero p{font-size:12px;color:var(--ink-soft);font-weight:600;margin-top:3px}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.stat span{font-size:11px;color:var(--ink-soft);font-weight:700}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.sec-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:20px 2px 9px}
+.sec-head h2{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.sec-head p{margin:0;font-size:11.5px;color:var(--ink-soft);font-weight:600}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:760px){.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.scard{
+  position:relative;text-align:left;display:flex;flex-direction:column;gap:7px;
+  background:linear-gradient(180deg,#FFFEF9,#FDF8EC);
+  border:1px solid var(--line);border-radius:18px;padding:13px 13px 12px;
+  box-shadow:var(--shadow);min-height:146px;overflow:hidden;
+  transition:transform .14s ease, border-color .14s ease;
+}
+.scard:active{transform:scale(.985)}
+.scard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,#BE6E48)}
+.scard .em{font-size:19px;line-height:1}
+.scard .nm{font-size:16.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
+.scard .ln{font-size:11.5px;color:var(--ink-mid);font-weight:600;line-height:1.42;min-height:32px}
+.scard .nums{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+.num{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;border:1px solid var(--line);background:#fff;color:var(--ink-mid)}
+.num b{font-weight:800;color:var(--ink)}
+.num.warn{background:#FBEEE6;border-color:#EDCDB9;color:#A3562F}
+.num.warn b{color:#A3562F}
+.num.zero{color:var(--ink-soft)}
+
+/* ---------- todo ---------- */
+.todo{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.todo-head{padding:13px 14px 10px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,#FFFDF7,#FDF8EC)}
+.todo-head h3{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+.todo-sum{margin-top:5px;font-size:12.5px;font-weight:700;color:var(--ink-mid)}
+.todo-sum b{color:#A3562F}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:10px 14px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);flex:0 0 auto}
+.chip.on{background:var(--ink);color:#FFF9EA;border-color:var(--ink)}
+.tgroup{padding:8px 14px 4px}
+.tgroup h4{font-size:12px;font-weight:800;color:var(--ink-mid);margin:8px 0 6px;display:flex;align-items:center;gap:6px}
+.tgroup h4 i{width:8px;height:8px;border-radius:50%;display:block}
+.tgroup h4 span{font-size:11px;color:var(--ink-soft);font-weight:700}
+.titem{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line-soft);background:#fff;border-radius:12px;margin-bottom:6px}
+.titem .sb{font-size:10.5px;font-weight:800;color:#fff;border-radius:7px;padding:2px 7px;flex:0 0 auto;margin-top:2px;white-space:nowrap}
+.titem .tb{flex:1;min-width:0}
+.titem .tb b{display:block;font-size:13px;font-weight:700;line-height:1.35;word-break:keep-all}
+.titem .tb span{display:block;font-size:11px;color:var(--ink-soft);font-weight:600;margin-top:2px}
+.titem .go{border:0;background:transparent;color:var(--slate);font-size:16px;font-weight:800;padding:2px 2px;line-height:1;flex:0 0 auto}
+.titem a.fl{font-size:11px;font-weight:800;color:var(--slate);text-decoration:none;border:1px solid #D7E1E7;background:#F4F8FA;border-radius:999px;padding:3px 8px;display:inline-block;margin:4px 4px 0 0}
+.tempty{padding:16px 14px 18px;font-size:12.5px;color:var(--ink-soft);font-weight:600;text-align:center}
+
+/* ---------- common card ---------- */
+.common{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:linear-gradient(180deg,#FFFDF7,#FAF3E3);
+  border:1.5px dashed #DDC9A2;border-radius:18px;padding:13px 15px;box-shadow:var(--shadow);
+}
+.common .em{font-size:20px}
+.common b{display:block;font-size:14px;font-weight:800}
+.common span{display:block;font-size:11.5px;color:var(--ink-soft);font-weight:600}
+.common .arw{margin-left:auto;color:var(--ink-soft);font-weight:800}
+
+/* ---------- room ---------- */
+.room-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 12px;flex-wrap:wrap}
+.room-head .rt{flex:1;min-width:0}
+.room-head h2{font-size:21px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.room-head .rline{font-size:12.5px;color:var(--ink-mid);font-weight:600;margin-top:3px}
+.room-head .rsum{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+
+.block{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:11px;overflow:hidden}
+.block h3{font-size:13px;font-weight:800;color:var(--ink-mid);margin:0 0 9px;display:flex;align-items:center;gap:7px;letter-spacing:.01em}
+.block h3 .tagm{font-size:10px;background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:var(--ink-soft)}
+.kv{display:grid;grid-template-columns:74px 1fr;gap:6px 10px;font-size:12.5px}
+.kv dt{color:var(--ink-soft);font-weight:800;font-size:11.5px}
+.kv dd{margin:0;font-weight:600;word-break:keep-all;line-height:1.5}
+.kv dd b{font-weight:800}
+
+/* people */
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:900px){.people{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.person{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:7px}
+.person .ph{display:flex;align-items:center;gap:6px}
+.person .pn{font-size:13px;font-weight:800}
+.person .pb{margin-left:auto;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;border:1px solid var(--line);background:var(--cream-2);color:var(--ink-soft)}
+.person .pb.doing{background:#FBE7DC;border-color:#EBC3AE;color:#A8562F}
+.person .pb.rev{background:#F7EFDB;border-color:#E6D5AE;color:#8A6D2B}
+.person .pb.stop{background:#EFE9EA;border-color:#DED2D5;color:#8A6C74}
+.person .pb.wait{background:#EAF0F3;border-color:#D2DEE4;color:#4C7186}
+.pst{display:flex;gap:3px;flex-wrap:wrap}
+.pst button{font-size:10px;font-weight:800;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);min-height:26px}
+.pst button.on.doing{background:#BE6E48;border-color:#BE6E48;color:#fff}
+.pst button.on.rev{background:#C9A24A;border-color:#C9A24A;color:#fff}
+.pst button.on.stop{background:#A5717F;border-color:#A5717F;color:#fff}
+.pst button.on.wait{background:#5E7B8A;border-color:#5E7B8A;color:#fff}
+.ptask{
+  width:100%;border:1px dashed var(--line);border-radius:9px;background:#FFFDF7;
+  font-size:11.5px;font-weight:600;padding:7px 8px;min-height:36px;outline:none;color:var(--ink);
+}
+.ptask::placeholder{color:#B6AB96}
+.ptask:focus{border-color:#DCC9A8;border-style:solid;background:#fff}
+.pnote{font-size:10px;color:var(--ink-soft);font-weight:600}
+
+/* unit table */
+.usum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-mid);font-weight:700;margin:-2px 0 9px}
+.usum b{color:var(--ink)}
+.legend{display:flex;gap:9px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:8px;height:8px;border-radius:50%;display:block}
+.grp{margin-top:10px}
+.grp:first-of-type{margin-top:0}
+.grp h4{font-size:12px;font-weight:800;color:var(--ink-mid);margin:0 0 5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp h4 em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+.gnote{font-size:10.5px;color:var(--ink-soft);font-weight:600;margin:4px 0 0;line-height:1.45}
+
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{
+  text-align:left;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:.02em;
+  padding:6px 8px;border-bottom:1px solid var(--line);background:#FFFCF4;white-space:nowrap;
+}
+.tbl td{padding:8px;border-bottom:1px solid var(--line-soft);vertical-align:top;font-weight:600}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .c{width:44px;color:var(--ink-soft);font-weight:800;white-space:nowrap}
+.tbl .un{min-width:120px}
+.tbl .un b{font-weight:700;display:block;line-height:1.35;word-break:keep-all}
+.tbl .un span{display:block;font-size:10.5px;color:var(--ink-soft);font-weight:600;margin-top:1px}
+.stbtn{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
+  border-radius:999px;padding:5px 9px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+  min-height:30px;white-space:nowrap;
+}
+.stbtn i{width:8px;height:8px;border-radius:50%;display:block;background:#C9C2B4}
+.stbtn.done{background:#E9F0E4;border-color:#CBDCC2;color:#4C6B45}
+.stbtn.done i{background:#5F8A5A}
+.stbtn.doing{background:#FBF0D9;border-color:#EBD9A6;color:#8A6A1E}
+.stbtn.doing i{background:#D9A93F}
+.stbtn.none{background:#F6F2E9;border-color:var(--line-soft);color:#A79C88}
+.stbtn.pass{background:#E7F0F6;border-color:#C7DCE8;color:#3F6B8A}
+.stbtn.pass i{background:#4E7FA6}
+.stbtn.wait{background:#FBF0D9;border-color:#EBD9A6;color:#8A6A1E}
+.stbtn.wait i{background:#D9A93F}
+.files a{display:inline-block;font-size:10.5px;font-weight:800;color:var(--slate);text-decoration:none;border:1px solid #D7E1E7;background:#F5F9FB;border-radius:999px;padding:3px 7px;margin:0 3px 3px 0}
+.files .nofile{font-size:10.5px;color:#C3B8A4;font-weight:700}
+tr.hl{background:#FFF7E4}
+tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--terra)}
+
+/* artifact table */
+.atbl .an{font-weight:700;word-break:break-all;line-height:1.35}
+.atbl .an small{display:block;font-size:10px;color:var(--ink-soft);font-weight:600;margin-top:1px}
+.atbl .ag{font-size:11.5px;color:var(--ink-mid)}
+.atbl .am{font-size:11.5px;color:var(--ink-mid);white-space:nowrap}
+.badge-st{font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.badge-st.done{background:#E9F0E4;border-color:#CBDCC2;color:#4C6B45}
+.badge-st.shell{background:#F3EDF0;border-color:#E0D2D8;color:#8A6C74}
+.badge-st.void{background:#F5EFE9;border-color:#E3D6C9;color:#8E7157}
+.flag{display:block;font-size:10px;color:#A3562F;font-weight:700;margin-top:3px;line-height:1.35}
+.openb{display:inline-block;font-size:10.5px;font-weight:800;color:var(--slate);text-decoration:none;border:1px solid #D7E1E7;background:#F5F9FB;border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+.miss{display:flex;flex-wrap:wrap;gap:6px}
+.miss span{font-size:11.5px;font-weight:700;color:var(--ink-mid);background:#FFF8E9;border:1px dashed #E6D5AE;border-radius:999px;padding:5px 10px;line-height:1.3}
+.miss span.none{background:#F7F2E8;border-style:solid;border-color:var(--line);color:var(--ink-soft)}
+.cand{margin-top:10px}
+.cand h4{font-size:11.5px;font-weight:800;color:var(--ink-soft);margin-bottom:6px}
+
+.empty-big{
+  text-align:center;padding:18px 12px 20px;border:1px dashed #E2CFA9;border-radius:14px;
+  background:linear-gradient(180deg,#FFFDF6,#FBF3E2);
+}
+.empty-big b{display:block;font-size:14.5px;font-weight:800}
+.empty-big p{font-size:11.5px;color:var(--ink-soft);font-weight:600;margin-top:4px}
+
+footer{max-width:1120px;margin:0 auto;padding:18px 16px 30px}
+.foot{font-size:11px;color:var(--ink-soft);font-weight:600;line-height:1.65}
+.foot a{color:var(--ink-mid)}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+  background:#3E372B;color:#FFF7E6;font-size:12.5px;font-weight:700;
+  padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;z-index:90;
+  box-shadow:0 10px 26px rgba(60,50,35,.3);max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:640px){
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl thead{display:none}
+  .tbl tr{border:1px solid var(--line);border-radius:13px;background:#fff;margin-bottom:8px;padding:9px 11px;scroll-margin-top:124px}
+  .tbl td{border:0;padding:3px 0}
+  .tbl .c{display:block;font-size:10.5px;color:var(--ink-soft);font-weight:800;padding-bottom:1px}
+  .tbl .un b{font-size:13.5px}
+  .tbl .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .tbl .st::before{content:"상태";font-size:10px;color:var(--ink-soft);font-weight:800;align-self:center;width:26px}
+  .tbl .files{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line-soft)}
+  .tbl .files::before{content:"파일";font-size:10px;color:var(--ink-soft);font-weight:800;margin-right:4px}
+  .tbl .am{display:none}
+  .atbl,.atbl tbody,.atbl tr,.atbl td{display:block;width:100%}
+  .atbl thead{display:none}
+  .atbl tr{border:1px solid var(--line);border-radius:13px;background:#fff;margin-bottom:8px;padding:9px 11px}
+  tr.hl{scroll-margin-top:124px}
+  .atbl td{border:0;padding:2px 0}
+  .atbl td[data-l]{display:flex;gap:7px;font-size:11.5px}
+  .atbl td[data-l]::before{content:attr(data-l);flex:0 0 46px;color:var(--ink-soft);font-size:10.5px;font-weight:800;padding-top:1px}
+  .atbl td.an{display:block;font-size:13px;padding-bottom:4px}
+  .kv{grid-template-columns:66px 1fr}
+  .room-head h2{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-row">
+      <a class="back" href="./index.html" title="비서실 홈으로">← 비서실</a>
+      <h1 class="brand">📚 과목별 방 <small>단원 목차 · 생성 · 검수</small></h1>
+      <div class="today" id="todayLabel"></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="과목 방 선택"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<footer>
+  <div class="foot" id="footNote"></div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "cluemap.subjects.v1";
+  var DRIVE = function(id){ return "https://drive.google.com/file/d/" + id + "/view"; };
+
+  /* ================= 과목 ================= */
+  var ROOMS = [
+    {id:"kuk", name:"국어", emoji:"📖", c:"#BE6E48",
+     line:"04 음운 한 단원만 본문 완성 — 나머지 8단원은 목차·설계서 단계"},
+    {id:"math", name:"수학", emoji:"➗", c:"#5E7B8A",
+     line:"초등 RAINBOW·교구북 완성 · 중1-1·중1-2는 문제 생성기 판까지"},
+    {id:"sci", name:"과학", emoji:"🔬", c:"#7E8C5E",
+     line:"중1 2레벨 6단원 65쪽 3종 완성(오투0·오류0) · 3레벨은 설계만"},
+    {id:"soc", name:"사회", emoji:"🌏", c:"#C9A24A",
+     line:"아직 만든 산출물 없음 — 2022 개정 목차 24영역만 깔아 둠"},
+    {id:"his", name:"한국사", emoji:"🏺", c:"#A5717F",
+     line:"아직 만든 산출물 없음 — 2022 개정 역사② 6단원 목차만"},
+    {id:"wh", name:"세계사", emoji:"🗺️", c:"#8A7F6B",
+     line:"아직 만든 산출물 없음 — 2022 개정 역사① 7단원 목차만"},
+    {id:"common", name:"공통", emoji:"🧰", c:"#9A8F7C", notSubject:true,
+     line:"과목에 걸쳐 쓰는 도구·규격 26개"}
+  ];
+  var COMMON = {id:"common", name:"공통", emoji:"🧰", c:"#9A8F7C", notSubject:true,
+     line:"과목에 걸쳐 쓰는 도구·규격 26개"};
+
+  /* ================= 산출물 (백업 실측 70개) ================= */
+  /* st: done(본문 있음) / shell(껍데기) / void(무효) */
+  var FILES = [
+    /* 수학 14 */
+    {s:"math", n:"교구_출력_대시보드_cluemap-print-console.html", l:"교구_출력_대시보드", f:"01_매일쓰기", g:"초1~중2 · 교구 출력", st:"done", id:"1E0RsDDOkzqY3WtkYBiLX5jeIkaowyg03"},
+    {s:"math", n:"교재_진도_출력_대시보드_kyojae-jindo-print.html", l:"교재_진도_출력_대시보드", f:"01_매일쓰기", g:"학년·단원 진도/출력", st:"done", id:"1y5OfplXAqH1xB94T-oz4p0Y9MZPCJqjA"},
+    {s:"math", n:"교재_대시보드_kyojae-dashboard.html", l:"교재_대시보드", f:"02_문제집", g:"맞댄 교재 32권", st:"done", id:"1hwZMVEmejKBbVy-9Zz2Wb8NDKipevj5L"},
+    {s:"math", n:"ITML_교과_계층_조정기_itml-math-6-2-preview.html", l:"ITML_교과_계층_조정기", f:"04_제작설계", g:"수학 6-2 미리보기", st:"void", id:"1ZR2-G_cehNnKgIwaIPjiZ-_ogATrPRVw", nt:"「삭제 예정」 안내문만 있음(1.2KB)"},
+    {s:"math", n:"수학_교재_현황판_cluemap-grade-materials.html", l:"수학_교재_현황판", f:"05_현황대시", g:"9개 학기 (2026-07-22 기준)", st:"done", id:"1SnJ-yplh0xFnCr8CDbX0-Jqe4VY_-d-d"},
+    {s:"math", n:"초등_교구_패키지_인덱스_cluemap-gyogu-package-index.html", l:"초등_교구_패키지_인덱스", f:"05_현황대시", g:"초1~6 · 100장", st:"done", id:"1KzNm61AajiCW6mnkfDrt350hVz9dXQYv"},
+    {s:"math", n:"2022_개정_교육과정_점검_curriculum-2022-audit.html", l:"2022_개정_교육과정_점검", f:"06_규격참고", g:"교구·워크지 163장", st:"done", id:"17H8sY-D5O2_HkKvIBSJ_2UhtqsEqUFIq"},
+    {s:"math", n:"개뿔_파워_6-2_유형_커버_xray-type-coverage-gaeppul.html", l:"개뿔_파워_6-2_유형_커버", f:"06_규격참고", g:"초6-2 · 49유형", st:"done", id:"1C_McNHMdBnw6gwVMgFNyO08fzi2QX9CM"},
+    {s:"math", n:"초등_수학_교구_매핑표_choding-suhak-gyogu-mapping.html", l:"초등_수학_교구_매핑표", f:"06_규격참고", g:"초1~6 · 단원별 교구", st:"done", id:"1yql2X6Bpfn5aiLYNFkecZVflCXutc-Xy"},
+    {s:"math", n:"수학_성취기준_브라우저_clue-math-achievement-standards.html", l:"수학_성취기준_브라우저", f:"06_규격참고", g:"중60 · 고254 · 초96", st:"done", id:"1cp4Ktcucob9B6UitnfRSXs1avxLXE7K-"},
+    {s:"math", n:"대분수_덧셈_샘플_clumap-mixed-addition-p5.html", l:"대분수_덧셈_샘플", f:"07_다른과목", g:"초등 분수 · 문제 5", st:"done", id:"1el3b1k0T0kt1ixDIfJQGC2W08-o0fy-Z"},
+    {s:"math", n:"적응형_프로토콜_데모_clumap-adaptive-protocol.html", l:"적응형_프로토콜_데모", f:"07_다른과목", g:"진분수 뺄셈 · 오답 진단", st:"done", id:"1k4Mdfi06UF_vf83zMrDYIWyJhsuGyq0E"},
+    {s:"math", n:"직사각형_정사각형_넓이_clumap-rainbow-geometry-area.html", l:"직사각형_정사각형_넓이", f:"07_다른과목", g:"도형 넓이 샘플", st:"done", id:"1FprOss4Hy6bbQw-crCS11oS4GbyjsZ3G"},
+    {s:"math", n:"진분수_뺄셈_clumap-rainbow-fraction-sub.html", l:"진분수_뺄셈", f:"07_다른과목", g:"분수 · 연습 4문항", st:"done", id:"1_J5mJ5frLLNK5dDVMPbmRvbATybWSOog"},
+
+    /* 국어 18 */
+    {s:"kuk", n:"2022_개정_중등_문법_목차_jungdeung-grammar-2022-revision-toc.html", l:"2022_개정_중등_문법_목차", f:"07_다른과목", g:"대단원 8 · 소단원 30 (목차·편집 지시서)", st:"done", id:"1fU8clO956FzeqNBsrZMUVGWMF5jX5Mtv"},
+    {s:"kuk", n:"국어_난이도_규격_kukeo-nanido-seongchwisujun.html", l:"국어_난이도_규격", f:"07_다른과목", g:"5단계 ↔ 성취수준 A~E", st:"done", id:"18d_C81nbMcQy5tRE5bKfZCrbu-ArgFRQ"},
+    {s:"kuk", n:"국어_문법_대시보드_kukeo-munbeop-dashboard.html", l:"국어_문법_대시보드", f:"07_다른과목", g:"6권 · 중단원 9 · 소단원 51", st:"done", id:"1gTG8GdaRXMVo1mlp30AwDicc825hnt6z"},
+    {s:"kuk", n:"국어_문법_전체_목록_kukeo-munbeop-moklok.html", l:"국어_문법_전체_목록", f:"07_다른과목", g:"소단원 9 · 단계 배정표", st:"done", id:"1xEoUZkNK41FMKRGqFyywmqzAiiixCb3G"},
+    {s:"kuk", n:"국어_문법_전체_목차_kukeo-munbeop-mokcha.html", l:"국어_문법_전체_목차", f:"07_다른과목", g:"6권 → 중단원 51 (산출물 259)", st:"done", id:"1BQV1aeyiTLbOPv5or7jIxU0aMT0PmoY1"},
+    {s:"kuk", n:"국어_문법_제작_규격서_kukeo-munbeop-gyugyeok.html", l:"국어_문법_제작_규격서", f:"07_다른과목", g:"04 음운에서 확정된 규칙", st:"done", id:"1x__eMUNzi7dOZsUHh72Qug8OGHAxTTOG"},
+    {s:"kuk", n:"국어_위계_시험범위_kukeo-munbeop-wigye-siheom.html", l:"국어_위계_시험범위", f:"07_다른과목", g:"초4~고등 위계 · 시험범위", st:"done", id:"1-xT7Gpvh2lVYQtw5Fv7gkuVBR3l-p3eg"},
+    {s:"kuk", n:"국어_음운_검수_보고서_cluemap-eumun-geomsu.html", l:"국어_음운_검수_보고서", f:"07_다른과목", g:"04 음운 검수 결과", st:"done", id:"1JCyT31W5nJNonJsy2fhg3D6jsWsNKoPt"},
+    {s:"kuk", n:"국어_작업_설계서_kukeo-munbeop-jakeop-seolgye.html", l:"국어_작업_설계서", f:"07_다른과목", g:"9단원 매핑 · 규모 예측", st:"done", id:"1aBlV4r9sgW-YzgWLN-UNMEiWAi_yhn2A"},
+    {s:"kuk", n:"국어_학기별_배치표_kukeo-munbeop-hakgi-baechi.html", l:"국어_학기별_배치표", f:"07_다른과목", g:"1-1~3-2 6권 배치", st:"done", id:"1kDVLTJrhhkO_9Ntg5SfUeELpgaUP3mHC"},
+    {s:"kuk", n:"소단원별_단계표_kukeo-sodanwon-dangye.html", l:"소단원별_단계표", f:"07_다른과목", g:"소단원 9 · 산출물 259", st:"done", id:"14wIUWE_Wevf5kKyFOtE8OYCgC6LwWgdz"},
+    {s:"kuk", n:"중등_문법_목차_난이도_jungdeung-grammar-toc-difficulty.html", l:"중등_문법_목차_난이도", f:"07_다른과목", g:"중1 4단원+중2 3단원 · 36소단원", st:"done", id:"1bWZ7fi9xnlaqEUd1qtNptMzos7AUQNpO"},
+    {s:"kuk", n:"한끝_문법2_2022_대조_hankeut-grammar2-2022-curriculum-check.html", l:"한끝_문법2_2022_대조", f:"07_다른과목", g:"한끝 문법2 · 20행 점검표", st:"done", id:"10a5bqENFfrqVFl8oISKSnaFA7nL711o7"},
+    {s:"kuk", n:"음운_단원_뷰어_cluemap-eumun-danwon-viewer.html", l:"음운_단원_뷰어", f:"07_다른과목", g:"2-1 · 04 음운 5단계(표 790행)", st:"done", id:"14Dv3C8CupbVMQ6YCnYWxGQut4nIW6dwl"},
+    {s:"kuk", n:"초등_국어_4-2_마인드맵_cloomap-kor-4-2.html", l:"초등_국어_4-2_마인드맵", f:"07_다른과목", g:"초4-2 · 6대단원", st:"done", id:"19O-Cibz2i-UGsAYiUpL5iXhzrzA1ImnE"},
+    {s:"kuk", n:"독해_아톰_맵_reading-atom-map.html", l:"독해_아톰_맵", f:"07_다른과목", g:"독해 아톰 21개", st:"done", id:"1yAwijuazgDJIojEq7mHSDcyUJSQtQGSk"},
+    {s:"kuk", n:"한_줄씩_누적_트레이너_line-by-line-trainer.html", l:"한_줄씩_누적_트레이너", f:"07_다른과목", g:"지문 1줄씩 누적 훈련", st:"done", id:"1gpAvhwS4WSHKrK087_Q0P7_iKq5wciCP"},
+    {s:"kuk", n:"레인보우_서술형_프로젝트_초기_cluemap-rainbow.html", l:"레인보우_서술형_프로젝트_초기", f:"07_다른과목", g:"과목·단원 선택형 (초기판)", st:"done", id:"1V2Fkgj7wbt_CIwwbvbmis6VOz4r_TyX9", nt:"Anthropic API 키 필요 · 클로드 밖에서 문항 생성 불가"},
+
+    /* 글쓰기 (국어 방 하위) 4 */
+    {s:"kuk", sub:"w", n:"자기주도_글쓰기_운영_매뉴얼_self-directed-ops-manual.html", l:"자기주도_글쓰기_운영_매뉴얼", f:"07_다른과목", g:"90분 운영 매뉴얼", st:"done", id:"1XQg8-jX9AYp782oWuREPyh1DGZLfUFnE"},
+    {s:"kuk", sub:"w", n:"초등_글쓰기_목표표_writing-grade-goals.html", l:"초등_글쓰기_목표표", f:"07_다른과목", g:"초1~6 · 32차시", st:"done", id:"1xwV9b7i6vC0OW8eMVT3IhuKLxTkQ6Y-Z"},
+    {s:"kuk", sub:"w", n:"초등_글쓰기_연간_계획안_교재_writing-annual-plan.html", l:"초등_글쓰기_연간_계획안", f:"07_다른과목", g:"초1~6 · 32차시 계획+교재 출력", st:"done", id:"1y5E9LgUsxu-Qb4k_qZcPJKVHfhkdejkr"},
+    {s:"kuk", sub:"w", n:"초등_글쓰기_학년별_워크지_writing-grade-worksheets.html", l:"초등_글쓰기_학년별_워크지", f:"07_다른과목", g:"초1~6 · 12장", st:"done", id:"1DFegzQrXsTB-3kyz_i0kl6Ey5SN22CiL"},
+
+    /* 과학 8 */
+    {s:"sci", n:"중1_과학_계산_출제기_otu-force-calc-generator.html", l:"중1_과학_계산_출제기", f:"04_제작설계", g:"중1-2 · 9유형 56문항", st:"done", id:"1gVNVxd8-UWG4AFyImYVb_3eFqCuRHwZH"},
+    {s:"sci", n:"과학_계산_관리_대시보드_cluemap-gyesan-dashboard.html", l:"과학_계산_관리_대시보드", f:"07_다른과목", g:"중등과학 1-2 계산 세트", st:"done", id:"1mWEaeumljs7HPSlABCG2cmn5z6Vwef21"},
+    {s:"sci", n:"과학_계산_해설집_cluemap-gyesan-haeseol.html", l:"과학_계산_해설집", f:"07_다른과목", g:"중1-2 · 56문항 해설", st:"done", id:"1HV-6B9SZT75wFAJi_sVuhR7iJGFRdonc"},
+    {s:"sci", n:"과학_교재_출력_대시보드_clumap-textbook-output-dashboard.html", l:"과학_교재_출력_대시보드", f:"07_다른과목", g:"중1 2레벨 65쪽 3종 출력", st:"done", id:"1wBBiMeA1Mbk-TqA4tlOZhxYTOvJCbaar"},
+    {s:"sci", n:"중1_과학_2레벨_대시보드_clumap-jung1-2level-dashboard.html", l:"중1_과학_2레벨_대시보드", f:"07_다른과목", g:"중1 · 6단원 65쪽 현황", st:"done", id:"1ZrLoATKTEl35FPGxYaC2RgrK_A-4_pjL"},
+    {s:"sci", n:"중1_과학_3레벨_설계_clumap-jung1-level3-design.html", l:"중1_과학_3레벨_설계", f:"07_다른과목", g:"중1 · 6단원 (93~101쪽 설계)", st:"done", id:"1XmZokPI0m5HDwIpqyvTeOUnPmdWIylap"},
+    {s:"sci", n:"중1_열_비교_뷰어_jung1-3-heat-compare.html", l:"중1_열_비교_뷰어", f:"07_다른과목", g:"중1 3단원 열 · 핵심어 비교", st:"done", id:"1HoaMjFGTH1nvRBsP9Zuas0ky6pRGBrgi"},
+    {s:"sci", n:"중2_식물_에너지_점검_jung2-5-curriculum-check.html", l:"중2_식물_에너지_점검", f:"07_다른과목", g:"중2-2 5단원 식물과 에너지", st:"done", id:"1BXnYxSEY1ids3BPCmUKD7m30DcOJD5jx"},
+
+    /* 공통 26 */
+    {s:"common", n:"학년별_문제_생성기_cluemap-problem-generators.html", l:"학년별_문제_생성기", f:"02_문제집", g:"초1-1~중1-2 14학기", st:"done", id:"1ghkx7q7FomRqt3Ij7kFtV5amybJpqF_e"},
+    {s:"common", n:"개념_노트_태블릿_cluemap-note-tablet.html", l:"개념_노트_태블릿", f:"03_학원학생", g:"411낱말 · 14학기", st:"done", id:"1BYXynxtyLPIVQcrbn6hs6QyHyHgVQwQf"},
+    {s:"common", n:"월간_스케줄러.html", l:"월간_스케줄러", f:"03_학원학생", g:"아이별 월간 수업", st:"done", id:"1IR4nDLCPXQ9lpmyqe0HfdE4XfvPI0y6G"},
+    {s:"common", n:"RP260212_시연판.html", l:"RP260212_시연판", f:"03_학원학생", g:"구조화 특허 시연판", st:"shell", id:"1dZr69XZGtu1xZT8GqNywhWBRrvyF7lSJ", nt:"본문 0 · claude.ai 링크만 남은 복구용 파일"},
+    {s:"common", n:"구조화_교재_제작기_structure-worksheet.html", l:"구조화_교재_제작기", f:"04_제작설계", g:"5칸 시트 · 마인드맵 뼈대", st:"done", id:"1PVwE2a8eFRZxkXJQDiKDhhtqK7pbNjcf"},
+    {s:"common", n:"진도_기간_계산기.html", l:"진도_기간_계산기", f:"04_제작설계", g:"학기 종료일 계산", st:"done", id:"1lQ49GHMvZKVYLB8VvBQSkCdSVxlh2wj2"},
+    {s:"common", n:"사진_자동_구조화기_cluemap-photo-structurer.html", l:"사진_자동_구조화기", f:"04_제작설계", g:"문제집 사진 → 지문", st:"done", id:"1ASOkkNyEZajNou2xWd6GfCwx5DiBv_Ra", nt:"Anthropic API 키 필요"},
+    {s:"common", n:"템플릿_스튜디오_cluemap-template-studio.html", l:"템플릿_스튜디오", f:"04_제작설계", g:"배치·계층 템플릿", st:"done", id:"1cWfjyVEHoIJ1di14tbaCZ0_15wCUmjDf"},
+    {s:"common", n:"CLUMAP_Library_clumap-library.html", l:"CLUMAP_Library", f:"05_현황대시", g:"초등 2학기 25단원 126쪽", st:"done", id:"15SdASXzjS1MUSqREP9G9Q6X7bMK8X7c4"},
+    {s:"common", n:"드라이브_금고_점검표_cluemap-vault-check.html", l:"드라이브_금고_점검표", f:"05_현황대시", g:"교재 원본 금고 74행", st:"done", id:"1m_balGasN2Szxh4QKkzt81TkSbeagUEx"},
+    {s:"common", n:"드라이브_대시보드_cluemap-drive-dashboard.html", l:"드라이브_대시보드", f:"05_현황대시", g:"드라이브 실시간 조회", st:"done", id:"1Jcu5wszkhOp3I4kcXPW9Hh4MHdSFGdNf", nt:"Drive 도구 의존 — 단독 실행 시 빈 화면"},
+    {s:"common", n:"ITML_학년별_진행도_cluemap-itml-grades.html", l:"ITML_학년별_진행도", f:"05_현황대시", g:"초1-1~중1-2 14학년", st:"done", id:"1OKdcaWoNoMWZVzoy_sOhtfg05_6keaPt"},
+    {s:"common", n:"교재_공정판_G1Yxgzy76sfyvJh42u4mGu.html", l:"교재_공정판", f:"05_현황대시", g:"교재 공정 9단계", st:"done", id:"1BUk_YWFxmSTzXT1q23Gwh_gyRPiuUUH_", nt:"window.claude 저장소 의존 — 단독 실행 불가"},
+    {s:"common", n:"전체_학년_대시보드_cluemap-all-grades-dashboard.html", l:"전체_학년_대시보드", f:"05_현황대시", g:"9학기 460아톰", st:"done", id:"10WrrN3mJUgQ4VBISJusyv5b8oBtRChZn"},
+    {s:"common", n:"CLUMAP_RAINBOW_페이지_표준안_clumap-standard.html", l:"CLUMAP_RAINBOW_페이지_표준안", f:"06_규격참고", g:"5칸 구조 · 색 역할", st:"done", id:"1Ryb6ijweuaY8jb9XR82TtMwQBqc9hQvG"},
+    {s:"common", n:"구조화_자동화_요약_cluemap-structure-automation-summary.html", l:"구조화_자동화_요약", f:"06_규격참고", g:"파이프라인 정리", st:"done", id:"15uHS22cMgxADhRqJJ6cQlfCJIK9PIEns"},
+    {s:"common", n:"범용_교재_규격서_cluemap-beomyong-gyugyeok.html", l:"범용_교재_규격서", f:"06_규격참고", g:"과목 무관 뼈대 · 표 29행", st:"done", id:"1yN-vOD9T2u9TqdoDuv5h7sFoF62Nip3f"},
+    {s:"common", n:"안_한_문제집_목록_cluemap-book-todo.html", l:"안_한_문제집_목록", f:"06_규격참고", g:"미대조 문제집 64행", st:"done", id:"1ns4ugzwzIHgQg3z1gyoXuguSoUqJbMn2"},
+    {s:"common", n:"A4_교구북_설계안_a4-gyogu-gyojae-design.html", l:"A4_교구북_설계안", f:"06_규격참고", g:"초1~6 · 56장", st:"done", id:"1HLLQ_Vlpoz2EGXNciN8l-nQ9ruGlM8xF"},
+    {s:"common", n:"관리_코칭_대시보드_프로토_clumap-management-dashboard.html", l:"관리_코칭_대시보드_프로토", f:"07_다른과목", g:"KPI · 학생 학습 현황", st:"done", id:"1Ik1lhrmBTiLiwJfgXgrDCV09Ceh7XOts"},
+    {s:"common", n:"말레이시아_온라인_진출_플랜_malaysia-online-plan.html", l:"말레이시아_온라인_진출_플랜", f:"07_다른과목", g:"해외 진출 (과목 외 경영)", st:"done", id:"1GP9za_6cHuWfWNherLvhTBwLawehuuHV"},
+    {s:"common", n:"계층_핵심어_지도_cluemap-keyword-map.html", l:"계층_핵심어_지도", f:"07_다른과목", g:"초등 24단원", st:"done", id:"1DcOUZBQ5ihyzh6Y9csKLbX-HNT6HWvoe"},
+    {s:"common", n:"문제집_플랫폼_시안_cluemap-workbook-platform.html", l:"문제집_플랫폼_시안", f:"07_다른과목", g:"문항 → 개념 노드", st:"done", id:"1Ca8M-sS0wpMl_UFOto1banB3AwvLR1oU"},
+    {s:"common", n:"클루맵_개념_아톰_지도_cluemap-concept-atoms.html", l:"클루맵_개념_아톰_지도", f:"07_다른과목", g:"304핵심어", st:"done", id:"1nOnGRkr_UftTH0S0l7StndeAu6VO73MG"},
+    {s:"common", n:"수업_운영판_cluemap-class-runner.html", l:"수업_운영판", f:"07_다른과목", g:"수업 준비 한 장", st:"done", id:"1cBItXqMR80uz5patxogxCbTqiWn9OwEj"},
+    {s:"common", n:"00_작업공장_허브.html", l:"00_작업공장_허브", f:"(루트)", g:"전체 105건 매니페스트", st:"done", id:"1W5n7uUPHzvnHQEWhvCbvJv6xXjdcYN4J", nt:"화면에는 「아직 아티팩트 없음」으로 나옴 — 수리 필요"}
+  ];
+
+  /* ================= 단원 목차 ================= */
+  /* g: done(생성 완료) / doing(진행 중) / none ; r: pass(검수 통과) / wait(검수 대기) / none */
+  var TOC = {
+    kuk:{
+      title:"중등 국어 문법 — 소단원 9",
+      src:"출처: 국어_문법_전체_목차 · 국어_작업_설계서 · 2022 개정 성취기준 9국04-01~08",
+      groups:[{
+        t:"권 = 배우는 순서 (학년 아님)", short:"문법", em:"9단원 · 산출물 259개 중 35개 완료",
+        units:[
+          {c:"01", n:"단어의 짜임", m:"9국04-02 · 산출물 0/28", g:"none", r:"none"},
+          {c:"02", n:"새말의 형성 원리", m:"9국04-02 · 산출물 0/21", g:"none", r:"none"},
+          {c:"03", n:"품사의 종류와 특성", m:"9국04-03 · 산출물 0/35 · 최대 단원", g:"none", r:"none"},
+          {c:"04", n:"음운의 체계와 특성", m:"9국04-01 · 산출물 35/35", g:"done", r:"pass",
+           files:[["음운 단원 뷰어","14Dv3C8CupbVMQ6YCnYWxGQut4nIW6dwl"],["음운 검수 보고서","1JCyT31W5nJNonJsy2fhg3D6jsWsNKoPt"],["문법 제작 규격서","1x__eMUNzi7dOZsUHh72Qug8OGHAxTTOG"]]},
+          {c:"05", n:"문자 체계와 한글", m:"9국04-01 · 산출물 0/28", g:"none", r:"none"},
+          {c:"06", n:"문장의 짜임", m:"9국04-04 · 산출물 0/35", g:"none", r:"none"},
+          {c:"07", n:"피동 표현과 인용 표현", m:"9국04-05 · 산출물 0/28", g:"none", r:"none"},
+          {c:"08", n:"어휘의 양상", m:"9국04-07 · 산출물 0/21", g:"none", r:"none"},
+          {c:"09", n:"한글 맞춤법", m:"9국04-06 · 산출물 0/28 (설계서에서 신설 제안)", g:"none", r:"none"}
+        ]
+      }],
+      note:"다른 갈래: 「2022_개정_중등_문법_목차」는 같은 8개 성취기준을 대단원 8·소단원 30으로 묶은 편집 지시서입니다. 이 표는 실제 제작 단위인 소단원 9개 기준입니다."
+    },
+    kuk_write:{
+      title:"글쓰기 (국어 방 하위)",
+      src:"출처: 초등_글쓰기_목표표 · 연간_계획안 · 학년별_워크지",
+      groups:[{
+        t:"초등 1~6학년 · 주 1회 32차시", em:"계획·워크지 있음 · 검수 0",
+        units:[
+          {c:"1~2", k:"w1", n:"글쓰기 A형 — 뜻 → 낱말 · 빈칸 · 문장", m:"32차시 · 워크지 학생/교사 각 1장", g:"doing", r:"none",
+           files:[["목표표","1xwV9b7i6vC0OW8eMVT3IhuKLxTkQ6Y-Z"],["연간 계획안","1y5E9LgUsxu-Qb4k_qZcPJKVHfhkdejkr"]]},
+          {c:"3~4", k:"w3", n:"글쓰기 B형 — 상황 → 낱말 + 까닭", m:"32차시 · 워크지 학생/교사 각 1장", g:"doing", r:"none",
+           files:[["학년별 워크지","1DFegzQrXsTB-3kyz_i0kl6Ey5SN22CiL"]]},
+          {c:"5~6", k:"w5", n:"글쓰기 C형 — 표현 → 뜻 · 문맥에 넣어 쓰기", m:"32차시 · 워크지 학생/교사 각 1장", g:"doing", r:"none",
+           files:[["학년별 워크지","1DFegzQrXsTB-3kyz_i0kl6Ey5SN22CiL"],["운영 매뉴얼","1XQg8-jX9AYp782oWuREPyh1DGZLfUFnE"]]}
+        ]
+      }],
+      note:"「진행 중」은 목표표·연간 계획·워크지 12장이 있다는 뜻이며, 차시별 교재 본문이 완성됐다는 기록은 백업에 없습니다."
+    },
+    math:{
+      title:"중1 수학 — 학기별 단원",
+      src:"출처: 학년별_문제_생성기(중1-1·중1-2 판) · 전체_학년_대시보드(아톰 수)",
+      groups:[
+        {t:"중1-1 · 전 5단원", em:"문제 생성기 판 · 아톰 67개",
+         units:[
+          {c:"1", n:"소인수분해", m:"아톰 14개", g:"doing", r:"none", files:[["문제 생성기","1ghkx7q7FomRqt3Ij7kFtV5amybJpqF_e"]]},
+          {c:"2", n:"정수와 유리수", m:"아톰 14개", g:"doing", r:"none"},
+          {c:"3", n:"문자와 식", m:"아톰 13개", g:"doing", r:"none"},
+          {c:"4", n:"일차방정식", m:"아톰 13개", g:"doing", r:"none"},
+          {c:"5", n:"좌표평면과 그래프", m:"아톰 13개", g:"doing", r:"none"}
+         ],
+         note:"단원별 「우리 문제」가 생성기 판에 들어 있다는 뜻입니다. 교재 본문(레인보우/워크북)이 완성됐다는 기록은 이 표에 넣지 않았습니다."},
+        {t:"중1-2 · 전 5단원", em:"문제 생성기 판 · 아톰 68개",
+         units:[
+          {c:"1", n:"기본 도형", m:"아톰 13개", g:"doing", r:"none", files:[["문제 생성기","1ghkx7q7FomRqt3Ij7kFtV5amybJpqF_e"]]},
+          {c:"2", n:"작도와 합동", m:"아톰 12개", g:"doing", r:"none"},
+          {c:"3", n:"평면도형의 성질", m:"아톰 15개", g:"doing", r:"none"},
+          {c:"4", n:"입체도형의 성질", m:"아톰 14개", g:"doing", r:"none"},
+          {c:"5", n:"자료의 정리와 해석", m:"아톰 14개 (생성기 판 표기는 「통계」)", g:"doing", r:"none"}
+         ],
+         note:"ITML 교과 계층 조정기의 샘플(수학 6-2, 여섯 단원)은 백업 파일이 「삭제 예정」 안내문만 남아 단원명을 읽을 수 없습니다 — 복원이 필요합니다."}
+      ],
+      note:"초등 3-2~6-2 25단원 126쪽은 CLUMAP 라이브러리에 완성본이 있습니다. 이 표는 중1만 폈습니다."
+    },
+    sci:{
+      title:"중1 과학 — 2레벨 · 3레벨",
+      src:"출처: 중1_과학_2레벨_대시보드 · 3레벨_설계 (단원명·쪽수·노드·그림 실측)",
+      groups:[
+        {t:"2레벨 (내신 기본) · 6단원 65쪽", em:"교사용/밑줄/빈칸 3종 완성 · 오투 0 · 오류 0",
+         units:[
+          {c:"Ⅱ", n:"생물의 구성과 다양성", m:"12쪽 · 1,090노드 · 35그림", g:"done", r:"pass",
+           files:[["2레벨 대시보드","1ZrLoATKTEl35FPGxYaC2RgrK_A-4_pjL"],["교재 출력 대시보드","1wBBiMeA1Mbk-TqA4tlOZhxYTOvJCbaar"]]},
+          {c:"Ⅲ", n:"열", m:"9쪽 · 794노드 · 37그림", g:"done", r:"pass",
+           files:[["열 비교 뷰어","1HoaMjFGTH1nvRBsP9Zuas0ky6pRGBrgi"],["3레벨 설계","1XmZokPI0m5HDwIpqyvTeOUnPmdWIylap"]]},
+          {c:"Ⅳ", n:"물질의 상태변화", m:"11쪽 · 967노드 · 46그림", g:"done", r:"pass"},
+          {c:"Ⅴ", n:"힘의 작용", m:"9쪽 · 744노드 · 57그림", g:"done", r:"pass",
+           files:[["계산 출제기 (9유형 56문항)","1gVNVxd8-UWG4AFyImYVb_3eFqCuRHwZH"]]},
+          {c:"Ⅵ", n:"기체의 성질", m:"8쪽 · 581노드 · 36그림", g:"done", r:"pass",
+           files:[["계산 출제기 (9유형 56문항)","1gVNVxd8-UWG4AFyImYVb_3eFqCuRHwZH"],["계산 해설집","1HV-6B9SZT75wFAJi_sVuhR7iJGFRdonc"]]},
+          {c:"Ⅶ", n:"태양계", m:"16쪽 · 1,379노드 · 82그림", g:"done", r:"pass"}
+         ]},
+        {t:"3레벨 (내신 대비) · 설계만", em:"2레벨 65쪽 → 3레벨 101쪽 목표",
+         units:[
+          {c:"Ⅱ", n:"생물의 구성과 다양성", m:"12쪽 → 18쪽", g:"none", r:"none", files:[["3레벨 설계","1XmZokPI0m5HDwIpqyvTeOUnPmdWIylap"]]},
+          {c:"Ⅲ", n:"열", m:"9쪽 → 15쪽", g:"none", r:"none"},
+          {c:"Ⅳ", n:"물질의 상태변화", m:"11쪽 → 17쪽", g:"none", r:"none"},
+          {c:"Ⅴ", n:"힘의 작용", m:"9쪽 → 16쪽", g:"none", r:"none"},
+          {c:"Ⅵ", n:"기체의 성질", m:"8쪽 → 13쪽", g:"none", r:"none"},
+          {c:"Ⅶ", n:"태양계", m:"16쪽 → 22쪽", g:"none", r:"none"}
+         ],
+         note:"3레벨은 단원별 실험·심화·함정 구성만 설계된 상태입니다. 본문(쪽)은 아직 없습니다."}
+      ],
+      note:"중2-2 5단원 식물과 에너지는 2015 개정 성취기준 검산표만 있습니다(중2라서 이 표에 넣지 않았습니다)."
+    },
+    soc:{
+      title:"중학교 사회 — 2022 개정 영역 24",
+      src:"출처: 교육부 고시 제2022-33호 [별책 7] 사회과 교육과정 — 지리 12 · 일반사회 12 영역",
+      groups:[
+        {t:"지리 영역 12", em:"[9사(지리)01]~[9사(지리)12]",
+         units:[
+          {c:"01", n:"세계화 시대, 지리의 힘", m:"9사(지리)01 · 기준 3", g:"none", r:"none"},
+          {c:"02", n:"아시아", m:"9사(지리)02 · 기준 4", g:"none", r:"none"},
+          {c:"03", n:"유럽", m:"9사(지리)03 · 기준 3", g:"none", r:"none"},
+          {c:"04", n:"아프리카", m:"9사(지리)04 · 기준 3", g:"none", r:"none"},
+          {c:"05", n:"아메리카", m:"9사(지리)05 · 기준 3", g:"none", r:"none"},
+          {c:"06", n:"오세아니아와 극지방", m:"9사(지리)06 · 기준 3", g:"none", r:"none"},
+          {c:"07", n:"대한민국, 우리가 살아가는 곳", m:"9사(지리)07 · 기준 3", g:"none", r:"none"},
+          {c:"08", n:"우리나라의 자연환경과 인간 생활", m:"9사(지리)08 · 기준 3", g:"none", r:"none"},
+          {c:"09", n:"중부 지역", m:"9사(지리)09 · 기준 4", g:"none", r:"none"},
+          {c:"10", n:"남부 지역", m:"9사(지리)10 · 기준 3", g:"none", r:"none"},
+          {c:"11", n:"북부 지역", m:"9사(지리)11 · 기준 3", g:"none", r:"none"},
+          {c:"12", n:"지속가능한 세계와 글로컬 시민", m:"9사(지리)12 · 기준 3", g:"none", r:"none"}
+         ]},
+        {t:"일반사회 영역 12", em:"[9사(일사)01]~[9사(일사)12]",
+         units:[
+          {c:"01", n:"인간과 사회생활", m:"9사(일사)01 · 기준 3", g:"none", r:"none"},
+          {c:"02", n:"다양한 문화의 이해", m:"9사(일사)02 · 기준 3", g:"none", r:"none"},
+          {c:"03", n:"민주주의와 시민", m:"9사(일사)03 · 기준 3", g:"none", r:"none"},
+          {c:"04", n:"정치과정과 시민 참여", m:"9사(일사)04 · 기준 3", g:"none", r:"none"},
+          {c:"05", n:"일상생활과 법", m:"9사(일사)05 · 기준 3", g:"none", r:"none"},
+          {c:"06", n:"인권과 기본권", m:"9사(일사)06 · 기준 3", g:"none", r:"none"},
+          {c:"07", n:"헌법과 국가기관", m:"9사(일사)07 · 기준 3", g:"none", r:"none"},
+          {c:"08", n:"경제생활과 선택", m:"9사(일사)08 · 기준 3", g:"none", r:"none"},
+          {c:"09", n:"시장과 가격", m:"9사(일사)09 · 기준 3", g:"none", r:"none"},
+          {c:"10", n:"우리나라 경제와 세계화", m:"9사(일사)10 · 기준 3", g:"none", r:"none"},
+          {c:"11", n:"국제 사회와 한반도", m:"9사(일사)11 · 기준 3", g:"none", r:"none"},
+          {c:"12", n:"사회 변동과 사회문제", m:"9사(일사)12 · 기준 3", g:"none", r:"none"}
+         ]}
+      ],
+      note:"사회①·② 분권과 교과서 단원 번호는 출판사에 따라 다릅니다. 여기에는 교육과정 고시의 영역 순서만 적었습니다. 교과서 단원 구성은 「목차 확인 필요」."
+    },
+    his:{
+      title:"중학교 역사② (한국사) — 6단원",
+      src:"출처: 2022 개정 교육과정 역사과 [9역08]~[9역13]",
+      groups:[{
+        t:"역사② = 한국사", em:"성취기준 20개",
+        units:[
+          {c:"Ⅰ", n:"국가의 형성과 발전", m:"9역08 · 기준 3 (고조선·삼국·가야)", g:"none", r:"none"},
+          {c:"Ⅱ", n:"통일 신라와 발해", m:"9역09 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅲ", n:"고려의 성립과 변천", m:"9역10 · 기준 4", g:"none", r:"none"},
+          {c:"Ⅳ", n:"조선의 성립과 발전", m:"9역11 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅴ", n:"조선 사회의 변동", m:"9역12 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅵ", n:"근·현대 사회로의 변화", m:"9역13 · 기준 4 (개항~민주화)", g:"none", r:"none"}
+        ]
+      }],
+      note:"2022 개정에서는 역사②가 한국사입니다(2015 개정과 순서가 다름). 선사 시대는 역사① 도입부와 겹쳐 제외됐습니다."
+    },
+    wh:{
+      title:"중학교 역사① (세계사) — 7단원",
+      src:"출처: 2022 개정 교육과정 역사과 [9역01]~[9역07]",
+      groups:[{
+        t:"역사① = 세계사", em:"성취기준 20개",
+        units:[
+          {c:"Ⅰ", n:"역사 학습의 기초", m:"9역01 · 기준 2", g:"none", r:"none"},
+          {c:"Ⅱ", n:"문명의 발생과 고대 세계의 형성", m:"9역02 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅲ", n:"세계 종교의 확산과 지역 문화의 발전", m:"9역03 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅳ", n:"지역 세계의 교류와 변화", m:"9역04 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅴ", n:"제국주의와 국민 국가 건설 운동", m:"9역05 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅵ", n:"세계 대전과 사회 변동", m:"9역06 · 기준 3", g:"none", r:"none"},
+          {c:"Ⅶ", n:"현대 세계의 전개와 과제", m:"9역07 · 기준 3", g:"none", r:"none"}
+        ]
+      }],
+      note:"2022 개정에서는 역사①이 세계사입니다. 지역별로 묶는 구성이 2015 개정보다 강해졌습니다."
+    }
+  };
+
+  /* ================= 방별 글 ================= */
+  var ROOMTEXT = {
+    kuk:{
+      gen:{ t:"04 음운 단원 뷰어 (2-1)", sc:"5단계(기초·기본·발전·심화·최상위 = 성취수준 E~A) · 표 790행 · 음운 단원 35/35 산출물", by:"클로드", ex:"본문이 실제로 만들어진 것은 04 음운 한 단원입니다. 나머지 8단원은 목차·설계서(9종)까지." },
+      rev:{ basis:"2022 개정 [9국04-01]~[9국04-08] · 한끝 문법2 대조 · 제작 규격 8항목 · 독자성 6항목", err:"04 음운 — 규격 8항목 전 통과, 독자성 6항목 적발 0건", wait:"8건 (남은 소단원 8개)", last:"04 음운 검수 보고서 (파일상 날짜 미기재)" }
+    },
+    math:{
+      gen:{ t:"CLUMAP RAINBOW 초등 2학기 · 교구북 · 학년별 문제 생성기", sc:"3-2~6-2 25단원 126쪽 · 교구북 57 + 워크지 29 + 정답지 9 + 탱그램 5 = 100장 · 문제 생성기 초1-1~중1-2 14학기(460아톰)", by:"클로드 (백업 아티팩트)", ex:"중1-1·중1-2는 문제 생성기 판에 단원별 우리 문제가 있는 단계이고, 교재 본문 완성 기록은 없습니다." },
+      rev:{ basis:"2022 개정 수학과 교육과정(별책3·4 원본 추출) · 개뿔 파워 6-2 유형 대조", err:"교구·워크지 163장 — A 신설 미반영 3건(등호와 동치관계·평면에서 점의 이동·수의 범위와 어림하기), B 영역 공백 2건(변화와 관계·자료와 가능성). 개뿔 49유형 커버 92%", wait:"5건 (미반영 3 · 영역 공백 2)", last:"수학 교재 현황판 2026-07-22 기준 · 이후 검수 기록 없음" }
+    },
+    sci:{
+      gen:{ t:"중1 과학 2레벨 (내신 기본)", sc:"6단원 65쪽 · 5,555노드 · 293그림 · 교사용/밑줄/빈칸 3종 완성 · 3레벨은 설계만(93~101쪽)", by:"클로드 (2레벨 3종) · GPT (과학 레인보우 구현, 2026-11-28 사과 님 확인)", ex:"중1-2 계산문제는 Ⅴ 힘의 작용·Ⅵ 기체의 성질 9유형 56문항으로 출제기·해설집이 따로 있습니다." },
+      rev:{ basis:"오투 · 백신 · 2022 개정 성취기준 (중2 식물은 2015 개정 검산)", err:"2레벨 — 오투 0 · 오류 0 (검증 통과)", wait:"0건 (2레벨 기준) · 3레벨 본문은 아직 없음", last:"2레벨 대시보드에 오투0·오류0 기록 (날짜 미기재)" }
+    },
+    soc:{
+      gen:{ t:"아직 만든 산출물 없음", sc:"백업 70개에도, 빠진 자료 85건에도 사회 자료는 없습니다.", by:"—", ex:"단원 목차만 2022 개정 교육과정 고시에서 옮겨 깔았습니다." },
+      rev:{ basis:"제안: 2022 개정 사회과 교육과정 성취기준(지리·일반사회 24영역)", err:"—", wait:"—", last:"없음" }
+    },
+    his:{
+      gen:{ t:"아직 만든 산출물 없음", sc:"백업 70개에도, 빠진 자료 85건에도 한국사 자료는 없습니다.", by:"—", ex:"단원 목차만 2022 개정 역사②(한국사)에서 옮겨 깔았습니다." },
+      rev:{ basis:"제안: 2022 개정 역사과 성취기준 [9역08]~[9역13]", err:"—", wait:"—", last:"없음" }
+    },
+    wh:{
+      gen:{ t:"아직 만든 산출물 없음", sc:"백업 70개에도, 빠진 자료 85건에도 세계사 자료는 없습니다.", by:"—", ex:"단원 목차만 2022 개정 역사①(세계사)에서 옮겨 깔았습니다." },
+      rev:{ basis:"제안: 2022 개정 역사과 성취기준 [9역01]~[9역07]", err:"—", wait:"—", last:"없음" }
+    },
+    common:{
+      gen:{ t:"과목에 걸쳐 쓰는 도구·규격 26개", sc:"규격·참고 5 · 제작 도구 5 · 현황·대시 10 · 수업 운영 4 · 시연판 1 · 경영 1", by:"클로드 (백업 아티팩트)", ex:"과목 방에서 공통 도구를 따로 세지 않고, 여기 한 곳에 모았습니다." },
+      rev:{ basis:"범용 교재 규격서 · CLUMAP RAINBOW 페이지 표준안 (검증 게이트 정의)", err:"—", wait:"—", last:"—" }
+    }
+  };
+
+  var PEOPLE_DEFAULT = {
+    sci:{
+      claude:{st:"wait", task:"2레벨 6단원 65쪽 · 3종 생성 완료 — 3레벨(93~101쪽) 착수 전"},
+      gpt:{st:"rev", task:"과학 레인보우 구현 완료 — 검수 대기"},
+      minho:{st:"rev", task:"2레벨 오투 대조 검수·정리 담당"},
+      alba:{st:"wait", task:""}
+    }
+  };
+
+  var MISSING = {
+    kuk:["국어 교재 작업현황 (claude.ai 전용)","초등 국어 워크지 작업 대시보드","독해 진행판","04 음운을 뺀 8개 소단원 교재 본문"],
+    math:["연산 문제생성기 (★ 2026-11-05)","클루맵 자동채점 · 연산 채점실","사고력 연산 (★ 2026-11-27)","도형 연산 · 상위권 연산 · 기본연산 · 연산 진단","단원평가 허브 자식 51개 본문","수학 계통도 · 진도 스케줄러 · 수학 진도판","문제집 문항 분석기 · QR 관리"],
+    sci:["과학 채점 도우미","과학 맞춤 숙제","과학 표준 목차 대시보드 (22개정)","과학 22개정 작업 현황","중1~통합과학 단원별 동그라미","중2 전기와 자기 · 중1 기체의 성질 자료실","그림 작업·라벨링 실시간 현황","중1 3레벨 본문 (설계만)"],
+    soc:["이 과목 산출물 0건"],
+    his:["이 과목 산출물 0건"],
+    wh:["이 과목 산출물 0건"],
+    common:["구조화 학습실 본체 (★ 11-18 결정판)","구조화 한 장 학생용·교사용 (11-20)","B4 교재 검수실 · 레인보우 교재 검수판","레인보우 작업 현황판 · 레인보우 교재 고칠 것","구조화 특허 작업현황 · 문제집 라벨링 대시보드","시범 수업 기록표 (시트 — HTML 백업 불가)"]
+  };
+
+  var CAND = {
+    soc:["2022 개정 중등 사회 성취기준 대조표","단원 마인드맵 (지리 12 · 일반사회 12)","요약 워크지 · 핵심어 카드","시중 문제집(한끝·완자) 단원 대조"],
+    his:["중학 역사② 연표 (선사~민주화)","주제 워크지 (정치·경제·사회·문화)","사료 읽기 카드","고려·조선 인물·사건 마인드맵"],
+    wh:["문명권 지도 (4대 문명~현대)","연표 워크지 (지역별 비교)","세계 종교·교류 지도","혁명·전쟁 원인-결과 표"]
+  };
+
+  var STATUS_P = {doing:{l:"작업 중"}, rev:{l:"검수 대기"}, stop:{l:"멈춤"}, wait:{l:"대기"}};
+  var WHO = [{id:"claude",n:"클로드"},{id:"gpt",n:"GPT"},{id:"minho",n:"민호"},{id:"alba",n:"알바생"}];
+
+  /* ================= 저장 ================= */
+  var state = load();
+  function load(){
+    var d = {people:{}, units:{}};
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var j = JSON.parse(raw);
+        if(j && typeof j === "object"){
+          d.people = j.people || {};
+          d.units = j.units || {};
+        }
+      }
+    }catch(e){}
+    return d;
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function people(roomId, who){
+    var r = state.people[roomId] || (state.people[roomId] = {});
+    if(r[who] === undefined){
+      var d = (PEOPLE_DEFAULT[roomId] || {})[who];
+      r[who] = d ? {st:d.st, task:d.task} : {st:"", task:""};
+    }
+    return r[who];
+  }
+  function unitState(roomId, code){
+    var key = roomId + "|" + code;
+    return state.units[key] || null;
+  }
+  function setUnit(roomId, code, field, val){
+    var key = roomId + "|" + code;
+    var cur = state.units[key];
+    if(!cur){
+      var d = unitDef(roomId, code);
+      cur = state.units[key] = {g:d?d.g:"none", r:d?d.r:"none"};
+    }
+    cur[field] = val;
+    save();
+  }
+
+  /* ================= util ================= */
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
+    });
+  }
+  function roomById(id){ for(var i=0;i<ROOMS.length;i++) if(ROOMS[i].id===id) return ROOMS[i]; return null; }
+  function filesOf(id){
+    return FILES.filter(function(f){ return f.s===id; });
+  }
+  function driveLink(name,id){ return '<a href="'+DRIVE(id)+'" target="_blank" rel="noopener">'+esc(name)+'</a>'; }
+
+  function allUnits(roomId){
+    var t = TOC[roomId]; var out = [];
+    if(!t) return out;
+    t.groups.forEach(function(g){
+      g.units.forEach(function(u){
+        u._room = roomId; u._grp = g.t; u._gs = g.short || g.t.split(" · ")[0]; out.push(u);
+      });
+    });
+    return out;
+  }
+  function allWithWrite(roomId){
+    var out = allUnits(roomId);
+    if(roomId==="kuk") out = out.concat(TOC.kuk_write.groups[0].units);
+    return out;
+  }
+  function sk(u){ return u.k || u.c; }
+  function unitDef(roomId, key){
+    var arr = allWithWrite(roomId);
+    for(var i=0;i<arr.length;i++){ if(sk(arr[i])===key) return arr[i]; }
+    return null;
+  }
+  function gOf(roomId,u){ var s=unitState(roomId,sk(u)); return s?s.g:u.g; }
+  function rOf(roomId,u){ var s=unitState(roomId,sk(u)); return s?s.r:u.r; }
+
+  var GEN_L = {done:{l:"완료",c:"done"}, doing:{l:"진행 중",c:"doing"}, none:{l:"—",c:"none"}};
+  var REV_L = {pass:{l:"통과",c:"pass"}, wait:{l:"대기",c:"wait"}, none:{l:"안 함",c:"none"}};
+
+  /* ================= 화면 ================= */
+  var current = "";   // "" = 홈
+  var todoFilter = "all";
+
+  function renderTabs(){
+    var host = $("#tabs");
+    var items = '<button type="button" class="tab'+(current===""?" on":"")+'" data-tab="">전체</button>';
+    ROOMS.forEach(function(r){
+      if(r.notSubject) return;
+      items += '<button type="button" class="tab'+(current===r.id?" on":"")+'" data-tab="'+r.id+'">'+r.emoji+' '+esc(r.name)+'</button>';
+    });
+    items += '<button type="button" class="tab common'+(current==="common"?" on":"")+'" data-tab="common">🧰 공통</button>';
+    host.innerHTML = items;
+  }
+
+  function unitCounts(roomId){
+    var arr = allUnits(roomId), c={n:arr.length, gen:0, pass:0, doing:0, none:0, revWait:0};
+    arr.forEach(function(u){
+      var g=gOf(roomId,u), r=rOf(roomId,u);
+      if(g==="done") c.gen++;
+      if(g==="doing") c.doing++;
+      if(g==="none") c.none++;
+      if(r==="pass") c.pass++;
+      if(g==="done" && r!=="pass") c.revWait++;
+    });
+    return c;
+  }
+  function todoOf(roomId){
+    var out = {rev:[], gen:[], defect:[]};
+    if(roomId==="common"){
+      filesOf("common").forEach(function(f){
+        if(f.st!=="done") out.defect.push({room:"common", name:f.l, why:f.st==="shell"?"껍데기 · "+f.nt:"무효 · "+f.nt, f:f});
+      });
+      return out;
+    }
+    allWithWrite(roomId).forEach(function(u){
+      var g=gOf(roomId,u), r=rOf(roomId,u);
+      if(g==="done" && r!=="pass") out.rev.push({room:roomId, u:u, g:g, r:r});
+      else if(g!=="done") out.gen.push({room:roomId, u:u, g:g, r:r});
+    });
+    filesOf(roomId).forEach(function(f){
+      if(f.st!=="done") out.defect.push({room:roomId, name:f.l, why:(f.st==="shell"?"껍데기":"무효")+(f.nt?" · "+f.nt:""), f:f});
+    });
+    return out;
+  }
+
+  function renderHome(){
+    var totalFiles = FILES.length;
+    var shell = FILES.filter(function(f){return f.st==="shell";}).length;
+    var voidf = FILES.filter(function(f){return f.st==="void";}).length;
+    var withArt = 0, todoAll = {rev:0,gen:0,defect:0};
+    ROOMS.forEach(function(r){
+      if(r.notSubject) return;
+      if(filesOf(r.id).length) withArt++;
+      var t = todoOf(r.id);
+      todoAll.rev += t.rev.length; todoAll.gen += t.gen.length; todoAll.defect += t.defect.length;
+    });
+    var tc = todoOf("common");
+    todoAll.defect += tc.defect.length;
+
+    var h = '';
+    h += '<section class="hero"><h2>여섯 과목 방</h2><p>2026-11-29 백업 전수 점검 기준 · 산출물 70개를 과목에 배분 · 단원 상태는 파일 근거만 채웠습니다</p></section>';
+
+    h += '<div class="stats">'
+      + '<div class="stat"><b>'+totalFiles+'</b><span>산출물 파일 (껍데기 '+shell+' · 무효 '+voidf+')</span></div>'
+      + '<div class="stat"><b>'+withArt+' / 6</b><span>산출물 있는 과목 / 빈 과목</span></div>'
+      + '<div class="stat"><b>85</b><span>백업에 아예 없는 자료</span></div>'
+      + '<div class="stat"><b>'+(todoAll.rev+todoAll.gen+todoAll.defect)+'</b><span>남은 일 (아래 목록)</span></div>'
+      + '</div>';
+
+    h += '<div class="sec-head"><h2>과목</h2><p>카드를 누르면 단원 목차·사람 칸·산출물 표가 열립니다</p></div>';
+    h += '<div class="grid">';
+    ROOMS.forEach(function(r){
+      if(r.notSubject) return;
+      var uc = unitCounts(r.id), nf = filesOf(r.id).length, td = todoOf(r.id);
+      var left = td.rev.length + td.gen.length + td.defect.length;
+      h += '<button type="button" class="scard" data-room="'+r.id+'" style="--c:'+r.c+'">'
+        + '<span class="em">'+r.emoji+'</span>'
+        + '<span class="nm">'+esc(r.name)+'</span>'
+        + '<span class="ln">'+esc(r.line)+'</span>'
+        + '<span class="nums">'
+        +   '<span class="num">산출물 <b>'+nf+'</b></span>'
+        +   '<span class="num">단원 생성 <b>'+uc.gen+'/'+uc.n+'</b></span>'
+        +   '<span class="num'+(left?' warn':' zero')+'">남은 일 <b>'+left+'</b></span>'
+        + '</span>'
+        + '</button>';
+    });
+    h += '</div>';
+
+    /* 남은 일 */
+    h += '<div class="sec-head"><h2>남은 일</h2><p>목차 표의 생성·검수 상태에서 자동으로 모은 목록입니다</p></div>';
+    h += '<div class="todo" id="todoBox">';
+    h += '<div class="todo-head"><h3>🧾 남은 일 <span style="font-size:11px;color:var(--ink-soft);font-weight:700">상태를 고치면 여기도 바로 바뀝니다</span></h3>';
+    h += '<div class="todo-sum" id="todoSum"></div></div>';
+    h += '<div class="chips" id="todoChips"></div>';
+    h += '<div id="todoList"></div>';
+    h += '</div>';
+
+    /* 공통 */
+    h += '<div class="sec-head"><h2>과목 아님 · 공통</h2><p>여러 과목에 걸쳐 쓰는 도구</p></div>';
+    h += '<button type="button" class="common" data-room="common">'
+      + '<span class="em">🧰</span>'
+      + '<span><b>공통 도구 26개</b><span>'+esc(COMMON.line)+'</span></span>'
+      + '<span class="arw">→</span></button>';
+
+    $("#view").innerHTML = h;
+    renderTodo();
+  }
+
+  function renderTodoChips(){
+    var host = $("#todoChips"); if(!host) return;
+    var items = [{id:"all",l:"전체"}].concat(ROOMS.filter(function(r){return !r.notSubject;}).map(function(r){return {id:r.id,l:r.name};}));
+    host.innerHTML = items.map(function(it){
+      return '<button type="button" class="chip'+(todoFilter===it.id?" on":"")+'" data-tf="'+it.id+'">'+esc(it.l)+'</button>';
+    }).join("");
+  }
+
+  function todoRows(){
+    var rooms = todoFilter==="all" ? ROOMS : ROOMS.filter(function(r){return r.id===todoFilter;});
+    var acc = {rev:[],gen:[],defect:[]};
+    rooms.forEach(function(r){
+      var t = todoOf(r.id);
+      acc.rev = acc.rev.concat(t.rev); acc.gen = acc.gen.concat(t.gen); acc.defect = acc.defect.concat(t.defect);
+    });
+    return acc;
+  }
+
+  function renderTodo(){
+    renderTodoChips();
+    var d = todoRows();
+    var n = d.rev.length + d.gen.length + d.defect.length;
+    $("#todoSum").innerHTML = '남은 일 <b>'+n+'건</b> — 검수 대기 '+d.rev.length+' · 생성 필요 '+d.gen.length+' · 누락·껍데기 '+d.defect.length;
+    var h = "";
+    if(!n){
+      h = '<div class="tempty">이 과목은 남은 일이 없습니다.</div>';
+    }else{
+      if(d.rev.length){
+        h += '<div class="tgroup"><h4><i style="background:#4E7FA6"></i>생성은 됐는데 검수 안 된 단원 <span>'+d.rev.length+'</span></h4>';
+        d.rev.forEach(function(it){
+          h += todoItem(it.room, it.u, "생성 완료 · 검수 "+(it.r==="wait"?"대기":"안 함"), "rev");
+        });
+        h += '</div>';
+      }
+      if(d.gen.length){
+        h += '<div class="tgroup"><h4><i style="background:#D9A93F"></i>아직 생성 안 된 단원 <span>'+d.gen.length+'</span></h4>';
+        d.gen.forEach(function(it){
+          h += todoItem(it.room, it.u, it.g==="doing"?"진행 중 (본문 미완)":"생성 전", "gen");
+        });
+        h += '</div>';
+      }
+      if(d.defect.length){
+        h += '<div class="tgroup"><h4><i style="background:#A5717F"></i>산출물이 껍데기·무효인 것 <span>'+d.defect.length+'</span></h4>';
+        d.defect.forEach(function(it){
+          var r = roomById(it.room);
+          h += '<div class="titem">'
+            + '<span class="sb" style="background:'+(r?r.c:"#9A8F7C")+'">'+esc(r?r.name:"공통")+'</span>'
+            + '<div class="tb"><b>'+esc(it.name)+'</b><span>'+esc(it.why)+'</span>'
+            + (it.f?'<a class="fl" href="'+DRIVE(it.f.id)+'" target="_blank" rel="noopener">드라이브 열기</a>':'')
+            + '</div></div>';
+        });
+        h += '<p class="gnote" style="padding:0 2px 6px">백업에 아예 없는 자료 85건은 각 방의 「빠진 것」에 적어 두었습니다.</p></div>';
+      }
+    }
+    $("#todoList").innerHTML = h;
+  }
+
+  function todoItem(roomId, u, why, kind){
+    var r = roomById(roomId);
+    var fl = "";
+    if(u.files && u.files.length){
+      u.files.slice(0,2).forEach(function(f){ fl += '<a class="fl" href="'+DRIVE(f[1])+'" target="_blank" rel="noopener">'+esc(f[0])+'</a>'; });
+    }
+    var grp = u._gs || "";
+    var sub = [why, u.m||""].filter(function(x){return x;}).join(" · ");
+    return '<div class="titem">'
+      + '<span class="sb" style="background:'+(r?r.c:"#9A8F7C")+'">'+esc(r?r.name:"")+'</span>'
+      + '<div class="tb"><b>'+esc(grp?grp+" · ":"")+esc(u.c)+" · "+esc(u.n)+'</b><span>'+esc(sub)+'</span>'+fl+'</div>'
+      + '<button type="button" class="go" data-room="'+roomId+'" data-unit="'+esc(sk(u))+'" aria-label="이 단원 열기">›</button>'
+      + '</div>';
+  }
+
+  /* ---------- room ---------- */
+  function renderRoom(id, hl){
+    var r = roomById(id);
+    if(!r){ renderHome(); return; }
+    var f = id==="common" ? FILES.filter(function(x){return x.s==="common";}) : filesOf(id);
+    var t = TOC[id];
+    var uc = t ? unitCounts(id) : null;
+
+    var h = '';
+    h += '<div class="room-head">'
+      + '<button type="button" class="back" data-tab="">← 전체 과목</button>'
+      + '<div class="rt"><h2>'+r.emoji+' '+esc(r.name)+'</h2>'
+      + '<div class="rline">'+esc(r.line)+'</div>'
+      + '<div class="rsum"><span class="num">산출물 <b>'+f.length+'</b></span>'
+      + (uc?'<span class="num">단원 <b>'+uc.n+'</b></span><span class="num">생성 완료 <b>'+uc.gen+'</b></span><span class="num">검수 통과 <b>'+uc.pass+'</b></span>':'')
+      + '</div></div>'
+      + '</div>';
+
+    var tx = ROOMTEXT[id] || ROOMTEXT.kuk;
+
+    if(id!=="common"){
+      h += '<div class="block"><h3>👥 사람 <span class="tagm">값을 눌러 고치면 이 기기에 저장됩니다</span></h3><div class="people" id="peopleBox"></div></div>';
+    }
+
+    h += '<div class="block"><h3>🧪 생성 <span class="tagm">만들어진 것</span></h3>'
+      + '<dl class="kv">'
+      + '<dt>무엇</dt><dd><b>'+esc(tx.gen.t)+'</b></dd>'
+      + '<dt>규모</dt><dd>'+esc(tx.gen.sc)+'</dd>'
+      + '<dt>만든 사람</dt><dd>'+esc(tx.gen.by)+'</dd>'
+      + '<dt>비고</dt><dd>'+esc(tx.gen.ex)+'</dd>'
+      + '</dl></div>';
+
+    h += '<div class="block"><h3>🔍 검수 <span class="tagm">대조 기준 · 오류 · 대기</span></h3>'
+      + '<dl class="kv">'
+      + '<dt>대조 기준</dt><dd>'+esc(tx.rev.basis)+'</dd>'
+      + '<dt>오류</dt><dd>'+esc(tx.rev.err)+'</dd>'
+      + '<dt>대기</dt><dd>'+esc(tx.rev.wait)+'</dd>'
+      + '<dt>마지막 검수</dt><dd>'+esc(tx.rev.last)+'</dd>'
+      + '</dl></div>';
+
+    if(t){
+      h += '<div class="block"><h3>🗂️ 단원 목차 <span class="tagm">눌러서 상태 고치기</span></h3>';
+      h += '<div class="usum" id="unitSum"></div>';
+      h += '<div class="legend">'
+        + '<span><i style="background:#5F8A5A"></i>생성 완료</span>'
+        + '<span><i style="background:#D9A93F"></i>진행 중 / 검수 대기</span>'
+        + '<span><i style="background:#4E7FA6"></i>검수 통과</span>'
+        + '<span><i style="background:#C9C2B4"></i>없음</span></div>';
+      h += '<p class="gnote" style="margin:6px 0 2px">'+esc(t.src)+'</p>';
+      t.groups.forEach(function(g,gi){
+        h += '<div class="grp"><h4>'+esc(g.t)+' <em>'+esc(g.em||"")+'</em></h4>';
+        h += '<table class="tbl"><thead><tr><th>번호</th><th>단원</th><th>상태</th><th>파일</th></tr></thead><tbody>';
+        g.units.forEach(function(u){
+          var gs = gOf(id,u), rs = rOf(id,u);
+          var isHl = hl && hl===sk(u);
+          h += '<tr'+(isHl?' class="hl"':'')+' id="u-'+id+'-'+encodeURIComponent(u.c).replace(/%/g,"")+'">'
+            + '<td class="c">'+esc(u.c)+'</td>'
+            + '<td class="un"><b>'+esc(u.n)+'</b><span>'+esc(u.m||"")+'</span></td>'
+            + '<td class="st">'
+            +   '<button type="button" class="stbtn '+GEN_L[gs].c+'" data-gen="'+esc(sk(u))+'" aria-label="생성 상태 바꾸기"><i></i>'+GEN_L[gs].l+'</button> '
+            +   '<button type="button" class="stbtn '+REV_L[rs].c+'" data-rev="'+esc(sk(u))+'" aria-label="검수 상태 바꾸기"><i></i>검수 '+REV_L[rs].l+'</button>'
+            + '</td>'
+            + '<td class="files">'+(u.files&&u.files.length ? u.files.map(function(x){return driveLink(x[0],x[1]);}).join("") : '<span class="nofile">—</span>')+'</td>'
+            + '</tr>';
+        });
+        h += '</tbody></table>';
+        if(g.note) h += '<p class="gnote" style="padding:2px 2px 0">'+esc(g.note)+'</p>';
+        h += '</div>';
+      });
+      if(t.note) h += '<p class="gnote" style="margin-top:9px">'+esc(t.note)+'</p>';
+      h += '</div>';
+    }
+
+    if(id==="kuk"){
+      var w = TOC.kuk_write;
+      h += '<div class="block"><h3>✍️ 글쓰기 <span class="tagm">국어 방 하위 · 별도 과목 아님</span></h3>';
+      h += '<p class="gnote" style="margin:0 0 6px">'+esc(w.src)+'</p>';
+      h += '<table class="tbl"><thead><tr><th>학년</th><th>묶음</th><th>상태</th><th>파일</th></tr></thead><tbody>';
+      w.groups[0].units.forEach(function(u){
+        var gs=gOf("kuk",u), rs=rOf("kuk",u);
+        h += '<tr><td class="c">'+esc(u.c)+'</td>'
+          + '<td class="un"><b>'+esc(u.n)+'</b><span>'+esc(u.m)+'</span></td>'
+          + '<td class="st"><button type="button" class="stbtn '+GEN_L[gs].c+'" data-gen="'+esc(sk(u))+'" aria-label="생성 상태 바꾸기">'+GEN_L[gs].l+'</button> '
+          + '<button type="button" class="stbtn '+REV_L[rs].c+'" data-rev="'+esc(sk(u))+'" aria-label="검수 상태 바꾸기">검수 '+REV_L[rs].l+'</button></td>'
+          + '<td class="files">'+(u.files?u.files.map(function(x){return driveLink(x[0],x[1]);}).join(""):"—")+'</td></tr>';
+      });
+      h += '</tbody></table><p class="gnote" style="margin-top:6px">'+esc(w.note)+'</p></div>';
+    }
+
+    /* 산출물 표 */
+    h += '<div class="block"><h3>📦 산출물 <span class="tagm">'+f.length+'개 · 드라이브 새 탭</span></h3>';
+    if(!f.length){
+      h += '<div class="empty-big"><b>아직 만든 산출물 없음</b><p>백업 70개 · 빠진 자료 85건 어디에도 이 과목 파일이 없습니다.</p></div>';
+    }else{
+      h += '<table class="tbl atbl"><thead><tr><th>파일</th><th>학년·단원</th><th>만든 사람</th><th>상태</th><th>링크</th></tr></thead><tbody>';
+      f.forEach(function(x){
+        var stl = x.st==="done"?"완성":(x.st==="shell"?"껍데기":"무효");
+        h += '<tr>'
+          + '<td class="an">'+esc(x.l)+(x.sub?' <span style="font-size:10px;font-weight:800;color:#A5717F;border:1px solid #E0D2D8;border-radius:999px;padding:1px 6px">글쓰기</span>':'')+'<small>'+esc(x.n)+' · '+esc(x.f)+'</small>'+(x.nt?'<span class="flag">⚠ '+esc(x.nt)+'</span>':'')+'</td>'
+          + '<td class="ag" data-l="단원">'+esc(x.g)+'</td>'
+          + '<td class="am" data-l="만든 사람">클로드</td>'
+          + '<td data-l="상태"><span class="badge-st '+x.st+'">'+stl+'</span></td>'
+          + '<td data-l="링크"><a class="openb" href="'+DRIVE(x.id)+'" target="_blank" rel="noopener">드라이브 ↗</a></td>'
+          + '</tr>';
+      });
+      h += '</tbody></table>';
+      h += '<p class="gnote" style="margin-top:7px">만든 사람은 백업 폴더의 클로드 데스크톱·claude.ai 아티팩트라 「클로드」로 적었습니다. 민호·알바생이 만든 것으로 확인된 파일은 없습니다.</p>';
+    }
+    h += '</div>';
+
+    /* 빠진 것 */
+    h += '<div class="block"><h3>🚧 빠진 것 <span class="tagm">백업에 없는 자료</span></h3>';
+    var miss = MISSING[id] || [];
+    h += '<div class="miss">'+miss.map(function(m){ return '<span'+(m.indexOf("0건")>=0?' class="none"':'')+'>'+esc(m)+'</span>'; }).join("")+'</div>';
+    if(CAND[id]){
+      h += '<div class="cand"><h4>만들 것 후보 (제안)</h4><div class="miss">'+CAND[id].map(function(m){return '<span>'+esc(m)+'</span>';}).join("")+'</div></div>';
+    }
+    h += '</div>';
+
+    $("#view").innerHTML = h;
+    if(id!=="common") renderPeople(id);
+    if(t) renderUnitSum(id);
+  }
+
+  function renderPeople(id){
+    var host = $("#peopleBox"); if(!host) return;
+    var h = "";
+    WHO.forEach(function(w){
+      var p = people(id, w.id);
+      var st = p.st || "";
+      var badgeCls = st ? st : "";
+      var badgeTxt = st ? STATUS_P[st].l : "미정";
+      h += '<div class="person">'
+        + '<div class="ph"><span class="pn">'+esc(w.n)+'</span><span class="pb '+badgeCls+'">'+badgeTxt+'</span></div>'
+        + '<div class="pst">'
+        +   Object.keys(STATUS_P).map(function(k){
+              return '<button type="button" class="'+k+(st===k?" on "+k:"")+'" data-pst="'+w.id+'" data-v="'+k+'">'+STATUS_P[k].l+'</button>';
+            }).join("")
+        + '</div>'
+        + '<input class="ptask" type="text" maxlength="90" data-ptask="'+w.id+'" value="'+esc(p.task||"")+'" placeholder="지금 하는 일 — 적어 넣기" aria-label="'+esc(w.n)+' 지금 하는 일">'
+        + '</div>';
+    });
+    host.innerHTML = h;
+  }
+
+  function renderUnitSum(id){
+    var host = $("#unitSum"); if(!host) return;
+    var c = unitCounts(id);
+    host.innerHTML = '단원 <b>'+c.n+'</b>개 중 생성 <b>'+c.gen+'</b> · 검수 <b>'+c.pass+'</b>'
+      + ' <span style="font-weight:600;color:var(--ink-soft)">(진행 중 '+c.doing+' · 아직 없음 '+c.none+')</span>';
+  }
+
+  /* ================= wire ================= */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("#toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
+  }
+
+  function openRoom(id, hl){
+    current = id;
+    renderTabs();
+    renderRoom(id, hl);
+    window.scrollTo({top:0, behavior:"auto"});
+    var row = hl ? document.getElementById("u-"+id+"-"+encodeURIComponent(hl).replace(/%/g,"")) : null;
+    if(row) row.scrollIntoView({block:"center"});
+    location.hash = id==="common" ? "common" : id;
+  }
+  function goHome(){
+    current = "";
+    renderTabs();
+    renderHome();
+    window.scrollTo({top:0, behavior:"auto"});
+    location.hash = "";
+  }
+
+  document.addEventListener("click", function(e){
+    var tab = e.target.closest("[data-tab]");
+    if(tab){
+      var v = tab.getAttribute("data-tab");
+      if(v==="") goHome(); else openRoom(v);
+      return;
+    }
+    var card = e.target.closest("[data-room]");
+    if(card){
+      openRoom(card.getAttribute("data-room"), card.getAttribute("data-unit")||"");
+      return;
+    }
+    var tf = e.target.closest("[data-tf]");
+    if(tf){ todoFilter = tf.getAttribute("data-tf"); renderTodo(); return; }
+
+    var g = e.target.closest("[data-gen]");
+    if(g && current){
+      var key = g.getAttribute("data-gen");
+      var u = unitDef(current, key); if(!u) return;
+      var cur = gOf(current, u);
+      var order = ["none","doing","done"];
+      var nx = order[(order.indexOf(cur)+1)%3];
+      setUnit(current, key, "g", nx);
+      var y = window.scrollY; renderRoom(current); window.scrollTo(0,y);
+      toast(u.c+" 생성 상태 → "+GEN_L[nx].l);
+      return;
+    }
+    var rv = e.target.closest("[data-rev]");
+    if(rv && current){
+      var key2 = rv.getAttribute("data-rev");
+      var u2 = unitDef(current, key2); if(!u2) return;
+      var cur2 = rOf(current, u2);
+      var order2 = ["none","wait","pass"];
+      var nx2 = order2[(order2.indexOf(cur2)+1)%3];
+      setUnit(current, key2, "r", nx2);
+      var y2 = window.scrollY; renderRoom(current); window.scrollTo(0,y2);
+      toast(u2.c+" 검수 상태 → "+REV_L[nx2].l);
+      return;
+    }
+    var ps = e.target.closest("[data-pst]");
+    if(ps && current){
+      var who = ps.getAttribute("data-pst"), val = ps.getAttribute("data-v");
+      var p = people(current, who);
+      p.st = val; save();
+      renderPeople(current);
+      toast(WHO.filter(function(w){return w.id===who;})[0].n+" → "+STATUS_P[val].l);
+      return;
+    }
+  });
+
+  document.addEventListener("input", function(e){
+    var t = e.target.closest("[data-ptask]");
+    if(t && current){
+      var p = people(current, t.getAttribute("data-ptask"));
+      p.task = t.value; save();
+    }
+  });
+
+  function todayStr(){
+    var d = new Date();
+    var w = ["일","월","화","수","목","금","토"][d.getDay()];
+    return (d.getMonth()+1)+"월 "+d.getDate()+"일 ("+w+")";
+  }
+
+  function init(){
+    $("#todayLabel").textContent = todayStr();
+    $("#footNote").innerHTML =
+      '클루맵 비서실 · 과목별 방 · 2026-11-29 기준 · '
+      + '단원 상태와 사람 칸은 이 브라우저에만 저장됩니다(localStorage). '
+      + '산출물 70개는 「인터랙티브 백업 전수 점검」(2026-11-29) 표를 그대로 옮겼습니다. '
+      + '<br>사회·한국사·세계사 목차 출처: 교육부 고시 제2022-33호 [별책 7] 사회과 교육과정. '
+      + '교과서 단원 번호·분권은 출판사별로 달라 이 화면에는 넣지 않았습니다. · '
+      + '<a href="./admin.html">학원 행정</a> · <a href="./index.html">비서실 홈</a>';
+    renderTabs();
+    var h = (location.hash||"").replace("#","");
+    if(h && roomById(h)) openRoom(h); else renderHome();
+  }
+
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
