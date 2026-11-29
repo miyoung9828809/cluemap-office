@@ -1,0 +1,152 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Choding Suhak Gyogu Mapping",
+  "schemaVersion": 1,
+  "description": "1~6학년 초등 수학 단원별 교구 매핑표. 2022 개정 교육과정 기준으로 단원·개념별 필요 교구, 제작 가능한 도안 산출물, 교구 없이 진행 시 손실 크기(우선순위), 수업 중 관찰용 코칭 체크포인트를 정리. 직영점 제작 우선순위 3단계 포함.",
+  "mcpTools": [],
+  "mcpServerNames": []
+}
+</script>
+<html lang="ko"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학년별 초등 수학 교구 매핑</title><style>
+:root { --bg:#FBFAF8; --card:#FFF; --line:#E6E2DC; --tx:#22201D; --mut:#7A736A; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--tx);
+ font-family:'Pretendard','Noto Sans KR',-apple-system,'Malgun Gothic',sans-serif;
+ line-height:1.6; font-size:15px; }
+.wrap { max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
+header.top { border-bottom:2px solid var(--tx); padding-bottom:14px; margin-bottom:8px; }
+header.top h1 { margin:0 0 6px; font-size:26px; letter-spacing:-0.4px; }
+header.top .sub { color:var(--mut); font-size:13.5px; }
+.note { background:#F4F1EB; border-left:3px solid #C3B8A5; padding:11px 15px;
+ font-size:13.5px; color:#544D44; margin:16px 0 22px; border-radius:0 5px 5px 0; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.tab { font:inherit; font-size:14px; font-weight:600; padding:8px 17px; cursor:pointer;
+ border:1px solid var(--line); background:#fff; color:var(--mut); border-radius:999px;
+ transition:all .13s; }
+.tab:hover { border-color:#B9B1A6; color:var(--tx); }
+.tab.on { background:var(--tx); border-color:var(--tx); color:#fff; }
+.panel { display:none; } .panel.on { display:block; }
+.ghead { border-left:4px solid var(--ac); padding-left:13px; margin-bottom:10px; }
+.ghead h2 { margin:0; font-size:21px; }
+.age { font-size:12.5px; color:var(--mut); font-weight:400; margin-left:7px; }
+.area { color:var(--ac); font-weight:600; font-size:14px; margin-top:2px; }
+.focus { background:var(--card); border:1px solid var(--line); border-radius:7px;
+ padding:13px 16px; font-size:14px; margin:0 0 16px; }
+.tw { overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+table { border-collapse:collapse; width:100%; min-width:900px; font-size:13.5px; }
+th { background:#F5F2EC; text-align:left; padding:11px 13px; font-size:12.5px;
+ color:#5C554B; font-weight:700; border-bottom:1px solid var(--line); white-space:nowrap; }
+td { padding:12px 13px; border-bottom:1px solid #F0EDE7; vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#FCFAF6; }
+td.u { font-weight:600; color:var(--ac); }
+td.mk { color:#3F3A34; }
+td.pr { color:#D19A21; white-space:nowrap; letter-spacing:1px; font-size:12px; }
+td.co { color:#5C554B; font-size:13px; }
+h3.sec { font-size:18px; margin:38px 0 4px; padding-top:24px; border-top:1px solid var(--line); }
+h3.sec + p { color:var(--mut); font-size:13.5px; margin:0 0 16px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:13px; }
+.pcard { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 17px; }
+.pt { font-weight:700; font-size:14.5px; margin-bottom:7px; }
+.pi { font-size:13.5px; color:#2E5E8E; font-weight:600; margin-bottom:8px; line-height:1.5; }
+.pd { font-size:13px; color:#6B645B; }
+footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line);
+ font-size:12px; color:#9A938A; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+@media (max-width:640px) { .wrap { padding:18px 13px 40px; } header.top h1 { font-size:21px; } }
+</style></head><body><div class="wrap">
+<header class="top">
+  <h1>학년별 초등 수학 교구 매핑</h1>
+  <div class="sub">2022 개정 교육과정 기준 · 단원별 필요 교구 · 제작 가능 산출물 · 코칭 체크포인트</div>
+</header>
+<div class="note"><b>보는 법</b> · 「제작 가능한 산출물」은 지금 바로 도안 파일로 뽑을 수 있는 항목입니다.
+「우선」은 교구 없이 진행했을 때 이해도 손실이 큰 순서(★★★이 가장 큼)입니다.
+「코칭 체크포인트」는 수업 중 관찰만으로 이해도를 판별하는 기준이라 진도표에 그대로 옮겨 쓸 수 있습니다.</div>
+<div class="tabs"><button class="tab" data-i="0" onclick="pick(0)">1학년</button><button class="tab" data-i="1" onclick="pick(1)">2학년</button><button class="tab" data-i="2" onclick="pick(2)">3학년</button><button class="tab" data-i="3" onclick="pick(3)">4학년</button><button class="tab" data-i="4" onclick="pick(4)">5학년</button><button class="tab" data-i="5" onclick="pick(5)">6학년</button></div>
+<section class="panel" id="p0" style="--ac:#2E5E8E">
+  <div class="ghead">
+    <div><h2>1학년 <span class="age">만 6~7세</span></h2>
+    <div class="area">수 감각 형성기</div></div>
+  </div>
+  <p class="focus">수를 &#x27;세는 것&#x27;에서 &#x27;한눈에 보는 것&#x27;으로. 손으로 옮기고 채우는 조작이 절대적으로 필요한 시기입니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">단원 · 개념</th><th style="width:17%">필요한 교구</th>
+    <th style="width:24%">제작 가능한 산출물</th><th style="width:7%">우선</th>
+    <th style="width:33%">코칭 체크포인트</th></tr></thead>
+    <tbody><tr><td class="u">9까지의 수 · 50까지의 수 · 100까지의 수</td><td>텐프레임(10칸판)·수 세기 칩·100수판</td><td class="mk">텐프레임 카드 세트, 100수판, 수 배열표</td><td class="pr">★★★</td><td class="co">10을 &#x27;5+5&#x27;로 한눈에 보는지 관찰. 손가락으로 하나씩 세면 아직 수 감각 미형성 신호.</td></tr><tr><td class="u">덧셈과 뺄셈 (10 가르기·모으기)</td><td>수막대·연결큐브·가르기 모으기 판</td><td class="mk">가르기·모으기 활동판, 수막대 도안</td><td class="pr">★★★</td><td class="co">10 보수(1-9, 2-8…) 자동화 여부가 2학년 받아올림의 성패를 가릅니다.</td></tr><tr><td class="u">여러 가지 모양 (입체·평면)</td><td>실물 상자·공·기둥, 모양 분류 카드</td><td class="mk">모양 분류 활동지, 모양 도장 카드</td><td class="pr">★★☆</td><td class="co">이름보다 &#x27;굴러가나 / 쌓이나&#x27;로 설명하는지 확인.</td></tr><tr><td class="u">비교하기 (길이·무게·들이)</td><td>비교 띠·시소 저울</td><td class="mk">길이 비교 스트립, 비교 활동지</td><td class="pr">★★☆</td><td class="co">&#x27;더 길다&#x27;와 &#x27;더 크다&#x27;를 섞어 쓰면 어휘 교정 필요.</td></tr><tr><td class="u">시계 보기 (몇 시·몇 시 30분)</td><td>조작 시계 모형 (침 2개)</td><td class="mk">12cm 학생용 시계판 + 25cm 시연용</td><td class="pr">★★★</td><td class="co">30분일 때 시침이 숫자 사이에 있음을 아는지가 핵심 체크포인트.</td></tr><tr><td class="u">규칙 찾기</td><td>패턴 블록·색 칩</td><td class="mk">패턴 스트립, 규칙 이어그리기 활동지</td><td class="pr">★★☆</td><td class="co">AB / AAB / ABC 패턴을 스스로 만들어내면 우수.</td></tr></tbody>
+  </table></div>
+</section><section class="panel" id="p1" style="--ac:#2F7D6E">
+  <div class="ghead">
+    <div><h2>2학년 <span class="age">만 7~8세</span></h2>
+    <div class="area">자리값과 곱셈의 시작</div></div>
+  </div>
+  <p class="focus">십진 구조를 몸으로 이해하는 해입니다. 수모형 없이 진행하면 3학년 나눗셈에서 반드시 막힙니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">단원 · 개념</th><th style="width:17%">필요한 교구</th>
+    <th style="width:24%">제작 가능한 산출물</th><th style="width:7%">우선</th>
+    <th style="width:33%">코칭 체크포인트</th></tr></thead>
+    <tbody><tr><td class="u">세 자리 수 · 네 자리 수</td><td>십진 수모형 (낱개·십·백·천)</td><td class="mk">십진 수모형 도안 4종, 자리값 판</td><td class="pr">★★★</td><td class="co">묶음 10개를 다음 자리 1개로 바꾸는 교환을 직접 해봤는지가 관건.</td></tr><tr><td class="u">덧셈과 뺄셈 (받아올림·받아내림)</td><td>수모형 + 자리값 매트</td><td class="mk">자리값 매트, 교환 활동지</td><td class="pr">★★★</td><td class="co">받아내림에서 &#x27;윗자리를 빌려 10으로 바꾸는&#x27; 장면을 손으로 재현시켜 보세요.</td></tr><tr><td class="u">곱셈 · 곱셈구구</td><td>곱셈 배열판(array)·구구 카드</td><td class="mk">곱셈 배열 카드 세트, 구구표, 빈칸 구구판</td><td class="pr">★★★</td><td class="co">3×4를 &#x27;3이 4묶음&#x27;으로 배열해 보이는지 확인. 암기만 된 학생은 여기서 드러납니다.</td></tr><tr><td class="u">여러 가지 도형 · 칠교판</td><td>탱그램(칠교), 도형 조각</td><td class="mk">탱그램 재단 도안 + 실루엣 문제지 ✔ 제작 완료</td><td class="pr">★★★</td><td class="co">조각을 돌려보고 뒤집어보는 시도 횟수가 공간 감각 지표입니다.</td></tr><tr><td class="u">길이 재기 (cm·m)</td><td>종이 자·1m 줄자</td><td class="mk">cm 눈금 종이자, 1m 띠자</td><td class="pr">★★☆</td><td class="co">0에 맞춰 재는지, 눈금 사이를 어림하는지 관찰.</td></tr><tr><td class="u">시각과 시간 (5분 단위)</td><td>조작 시계 모형 (5분 눈금 강조)</td><td class="mk">5분 단위 시계판, 시간 계산 활동지</td><td class="pr">★★★</td><td class="co">&#x27;몇 분 후&#x27;를 시계를 돌려 해결하는지, 머리로만 하다 틀리는지 구분.</td></tr><tr><td class="u">표와 그래프</td><td>그래프 판·자료 카드</td><td class="mk">표·막대그래프 템플릿</td><td class="pr">★★☆</td><td class="co">세로축 한 칸의 크기를 스스로 정하면 우수.</td></tr></tbody>
+  </table></div>
+</section><section class="panel" id="p2" style="--ac:#8E5A2E">
+  <div class="ghead">
+    <div><h2>3학년 <span class="age">만 8~9세</span></h2>
+    <div class="area">분수·소수 진입 — 최대 이탈 구간</div></div>
+  </div>
+  <p class="focus">초등 수학 이탈이 가장 많이 발생하는 학년입니다. 분수는 반드시 조작 교구로 먼저 들어가야 합니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">단원 · 개념</th><th style="width:17%">필요한 교구</th>
+    <th style="width:24%">제작 가능한 산출물</th><th style="width:7%">우선</th>
+    <th style="width:33%">코칭 체크포인트</th></tr></thead>
+    <tbody><tr><td class="u">분수와 소수</td><td>분수 원판·분수 막대·소수 모형</td><td class="mk">분수 원판 세트(1~12분할), 분수 막대, 10칸·100칸 소수판</td><td class="pr">★★★</td><td class="co">1/2와 2/4가 같음을 조각을 겹쳐 확인시키세요. 여기서 막히면 5학년 통분이 전부 무너집니다.</td></tr><tr><td class="u">나눗셈</td><td>등분 칩·묶음 접시</td><td class="mk">등분할 매트, 나눗셈 상황 카드</td><td class="pr">★★★</td><td class="co">&#x27;똑같이 나누기&#x27;와 &#x27;몇 묶음인지 알아보기&#x27; 두 상황을 구분하는지 확인.</td></tr><tr><td class="u">평면도형 · 원</td><td>직각 삼각자·컴퍼스·원 조각</td><td class="mk">직각 찾기 활동지, 원 그리기 판</td><td class="pr">★★☆</td><td class="co">컴퍼스로 중심·반지름을 말로 설명할 수 있는지.</td></tr><tr><td class="u">길이와 시간 (초 단위)</td><td>초침 있는 시계 모형</td><td class="mk">초침 포함 시계판, 시간의 덧셈뺄셈 활동지</td><td class="pr">★★★</td><td class="co">60진법 받아올림(70분=1시간 10분)이 최대 오류 지점.</td></tr><tr><td class="u">들이와 무게</td><td>계량컵·저울, 단위 카드</td><td class="mk">단위 환산표, 들이·무게 비교 활동지</td><td class="pr">★★☆</td><td class="co">L-mL, kg-g 환산에서 1000 관계를 외웠는지 이해했는지 구분.</td></tr><tr><td class="u">그림그래프</td><td>그림 단위 카드</td><td class="mk">그림그래프 템플릿</td><td class="pr">★☆☆</td><td class="co">그림 1개가 몇을 나타내는지 스스로 정하는 연습.</td></tr></tbody>
+  </table></div>
+</section><section class="panel" id="p3" style="--ac:#6B4C8E">
+  <div class="ghead">
+    <div><h2>4학년 <span class="age">만 9~10세</span></h2>
+    <div class="area">도형의 성질과 추상화</div></div>
+  </div>
+  <p class="focus">눈으로 보던 도형을 &#x27;성질&#x27;로 정의하기 시작합니다. 분류 활동 교구가 효과가 큽니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">단원 · 개념</th><th style="width:17%">필요한 교구</th>
+    <th style="width:24%">제작 가능한 산출물</th><th style="width:7%">우선</th>
+    <th style="width:33%">코칭 체크포인트</th></tr></thead>
+    <tbody><tr><td class="u">각도</td><td>각도기·회전 각 모형</td><td class="mk">각도 재기 활동지, 회전 각 조작판</td><td class="pr">★★★</td><td class="co">각의 크기는 변의 길이와 무관하다는 것을 아는지가 핵심 오개념 체크.</td></tr><tr><td class="u">삼각형 · 사각형 · 다각형</td><td>도형 분류 카드·패턴블록</td><td class="mk">패턴블록 도안 6종, 삼각형·사각형 분류표</td><td class="pr">★★★</td><td class="co">&#x27;정사각형은 직사각형인가&#x27;에 답할 수 있으면 포함 관계 이해 완료.</td></tr><tr><td class="u">평면도형의 이동</td><td>격자판 + 도형 조각 (밀기·뒤집기·돌리기)</td><td class="mk">격자 조작판 + 이동 도형 조각 세트</td><td class="pr">★★★</td><td class="co">뒤집기와 돌리기를 혼동하는 학생이 매우 많습니다. 반드시 손으로.</td></tr><tr><td class="u">분수의 덧셈과 뺄셈 (동분모)</td><td>분수 띠·분수 원판</td><td class="mk">분수 띠 세트, 대분수 변환 활동지</td><td class="pr">★★★</td><td class="co">대분수↔가분수 변환을 조각으로 설명 가능한지.</td></tr><tr><td class="u">소수의 덧셈과 뺄셈</td><td>소수 모형(100칸)·자리값 판</td><td class="mk">소수 자리값 매트, 100칸 소수판</td><td class="pr">★★☆</td><td class="co">소수점 자리 맞추기를 규칙으로만 아는 학생 주의.</td></tr><tr><td class="u">막대·꺾은선그래프</td><td>그래프 판</td><td class="mk">막대·꺾은선 템플릿, 자료 카드</td><td class="pr">★★☆</td><td class="co">꺾은선은 &#x27;변화&#x27;를 보는 그래프임을 설명할 수 있는지.</td></tr></tbody>
+  </table></div>
+</section><section class="panel" id="p4" style="--ac:#8E2E4A">
+  <div class="ghead">
+    <div><h2>5학년 <span class="age">만 10~11세</span></h2>
+    <div class="area">분수 연산과 넓이 공식의 유도</div></div>
+  </div>
+  <p class="focus">공식을 외우는 학년이 아니라 &#x27;왜 그 공식인가&#x27;를 조각으로 유도하는 학년입니다. 여기서 만든 이해가 중등 도형으로 갑니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">단원 · 개념</th><th style="width:17%">필요한 교구</th>
+    <th style="width:24%">제작 가능한 산출물</th><th style="width:7%">우선</th>
+    <th style="width:33%">코칭 체크포인트</th></tr></thead>
+    <tbody><tr><td class="u">약수와 배수 · 약분과 통분</td><td>100수판·수 배열 격자·분수 타일</td><td class="mk">100수판(배수 색칠용), 통분용 분수 타일 세트</td><td class="pr">★★★</td><td class="co">최소공배수를 &#x27;동시에 색칠되는 칸&#x27;으로 본 경험이 있으면 통분이 쉬워집니다.</td></tr><tr><td class="u">분수의 덧셈과 뺄셈 (이분모)</td><td>분수 타일 (분모 2~12)</td><td class="mk">분수 타일 풀세트, 등가 분수 대응표</td><td class="pr">★★★</td><td class="co">분모가 다르면 왜 못 더하는지 타일로 설명시켜 보세요.</td></tr><tr><td class="u">다각형의 둘레와 넓이</td><td>1cm² 넓이 타일, 도형 변형 조각</td><td class="mk">넓이 유도 조각 도안 (평행사변형→직사각형, 삼각형, 사다리꼴)</td><td class="pr">★★★</td><td class="co">공식 유도 조각이 이 학년 최고 효율 교구입니다. 자르고 붙여 직사각형을 만들어 보게 하세요.</td></tr><tr><td class="u">합동과 대칭</td><td>투명 대칭판·거울·도형 조각</td><td class="mk">선대칭·점대칭 활동지, 대칭 확인 투명판</td><td class="pr">★★★</td><td class="co">점대칭을 180° 돌리기로 확인시키면 이해가 빠릅니다.</td></tr><tr><td class="u">직육면체</td><td>직육면체 전개도·모서리 골격 모형</td><td class="mk">전개도 도안 (풀칠탭 포함), 모서리 골격 조립도</td><td class="pr">★★★</td><td class="co">전개도 11종 중 가능한 것을 스스로 골라내면 공간 감각 우수.</td></tr><tr><td class="u">평균과 가능성</td><td>평균 막대·확률 스피너</td><td class="mk">평균 조작 막대, 스피너 도안</td><td class="pr">★★☆</td><td class="co">평균을 &#x27;고르게 만들기&#x27;로 조작한 경험이 계산보다 중요합니다.</td></tr></tbody>
+  </table></div>
+</section><section class="panel" id="p5" style="--ac:#3D6B2E">
+  <div class="ghead">
+    <div><h2>6학년 <span class="age">만 11~12세</span></h2>
+    <div class="area">입체와 비례 — 중등 연결 구간</div></div>
+  </div>
+  <p class="focus">중학교 도형·함수로 직결됩니다. 공간 지각과 비례 추론 두 축을 교구로 잡아주는 마지막 기회입니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">단원 · 개념</th><th style="width:17%">필요한 교구</th>
+    <th style="width:24%">제작 가능한 산출물</th><th style="width:7%">우선</th>
+    <th style="width:33%">코칭 체크포인트</th></tr></thead>
+    <tbody><tr><td class="u">각기둥과 각뿔 · 원기둥·원뿔·구</td><td>입체 전개도 세트·투명 입체 모형</td><td class="mk">전개도 도안 전 종류 (각기둥·각뿔·원기둥·원뿔)</td><td class="pr">★★★</td><td class="co">밑면·옆면·모서리 수를 세어 규칙을 찾아내는지 확인.</td></tr><tr><td class="u">공간과 입체 (쌓기나무)</td><td>쌓기나무(큐브) 세트</td><td class="mk">위·앞·옆 활동지, 쌓기나무 배치도 문제 세트</td><td class="pr">★★★</td><td class="co">위에서 본 모양에 숫자를 적는 방식을 익히면 중등 입체가 편해집니다.</td></tr><tr><td class="u">비와 비율 · 비례식</td><td>이중 수직선·비율 막대</td><td class="mk">이중 수직선 판, 비율 막대 세트</td><td class="pr">★★★</td><td class="co">비례식을 외적 곱셈으로만 푸는 학생은 이중 수직선으로 되돌리세요.</td></tr><tr><td class="u">직육면체의 부피와 겉넓이</td><td>1cm³ 정육면체·전개도</td><td class="mk">부피 단위 큐브 도안, 겉넓이 전개도 활동지</td><td class="pr">★★★</td><td class="co">부피 단위가 &#x27;칸 채우기&#x27;임을 조작으로 확인.</td></tr><tr><td class="u">원의 넓이</td><td>원 분할 조각 (부채꼴 16·32등분)</td><td class="mk">원 넓이 유도 도안 (부채꼴→근사 직사각형)</td><td class="pr">★★★</td><td class="co">조각을 늘어놓아 직사각형에 가까워지는 것을 보면 공식이 납득됩니다.</td></tr><tr><td class="u">여러 가지 그래프 (띠·원그래프)</td><td>띠·원그래프 판, 백분율 카드</td><td class="mk">띠그래프·원그래프 템플릿, 백분율 환산표</td><td class="pr">★★☆</td><td class="co">전체를 100%로 두는 감각이 비율 단원과 연결됩니다.</td></tr></tbody>
+  </table></div>
+</section>
+<h3 class="sec">제작 우선순위 (직영점 기준)</h3>
+<p>전 지점에 동일 교구를 깔아야 수업 품질이 표준화됩니다. 재사용률 순서입니다.</p>
+<div class="grid"><div class="pcard"><div class="pt">1순위 · 전 학년 재사용</div><div class="pi">100수판 · 텐프레임 · 수직선 · 탱그램 · 패턴블록</div><div class="pd">한 번 만들면 1~6학년에 반복 투입됩니다. 직영점 공통 비치용으로 가장 먼저 제작할 항목입니다.</div></div><div class="pcard"><div class="pt">2순위 · 이탈 방지 핵심</div><div class="pi">분수 원판·분수 타일 · 십진 수모형 · 시계 모형</div><div class="pd">2~3학년 이탈이 집중되는 지점을 막는 교구입니다. 학생 개인 지급용으로 수량을 넉넉히.</div></div><div class="pcard"><div class="pt">3순위 · 고학년 이해도 승부처</div><div class="pi">넓이 유도 조각 · 입체 전개도 · 쌓기나무 · 이중 수직선</div><div class="pd">5~6학년 성적이 갈리는 지점입니다. 수업당 1세트 시연용 + 모둠용으로 충분합니다.</div></div></div>
+<footer><span>클루맵 스터디 · 교구 기획 레퍼런스</span>
+<span>2022 개정 교육과정 4개 영역 : 수와 연산 · 변화와 관계 · 도형과 측정 · 자료와 가능성</span></footer>
+</div>
+<script>
+function pick(i) {
+  document.querySelectorAll('.panel').forEach(function(p,j){ p.classList.toggle('on', j===i); });
+  document.querySelectorAll('.tab').forEach(function(t,j){ t.classList.toggle('on', j===i); });
+}
+pick(0);
+</script></body></html>

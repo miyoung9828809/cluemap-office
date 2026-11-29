@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Clumap Adaptive Protocol",
+  "schemaVersion": 1,
+  "description": "CLUMAP 적응형 프로토콜 데모 — 진분수의 뺄셈. 흑백(맨) 문제를 먼저 풀고, 오답 시 오답 유형(분모까지 뺌/덧셈/순서 반대/계산 실수)을 진단해 맞춤 말풍선과 CLUMAP RAINBOW 색상 풀이 원리를 등장시켜 재시도를 유도. 2회 오답 시 색상으로 정답 공개 후 다음 문제. '오답 진단 → 맞춤 색상 힌트'가 핵심.",
+  "mcpTools": [],
+  "mcpServerNames": []
+}
+</script>
+<html lang="ko">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLUMAP · 적응형 프로토콜 (진분수의 뺄셈)</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif; color:#2b3a48; background:#eef2f6; padding:24px 14px 44px; }
+  .wrap{ max-width:640px; margin:0 auto; }
+  :root{
+    --pink:#fbe0e5; --pinkb:#f0c3cc; --peach:#fde7d0; --peachb:#f4d0a8;
+    --yellow:#fdf4cd; --yellowb:#efe19c; --mint:#dcf3e6; --sky:#d8ecf9;
+    --cardbd:#c2cedb; --title:#33465a; --muted:#7d8c9b; --accent:#e05a7a; --blue:#2079c0;
+  }
+  .card{ border:1.5px solid var(--cardbd); border-radius:16px; background:#fff; box-shadow:0 3px 12px rgba(40,60,80,.08); overflow:hidden; }
+  .head{ position:relative; padding:14px 20px 16px; background:#f5f8fb; display:flex; justify-content:space-between; align-items:center; }
+  .head::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:5px;
+    background:linear-gradient(90deg,var(--pink) 0 20%,var(--peach) 20% 42%,var(--yellow) 42% 64%,var(--mint) 64% 84%,var(--sky) 84% 100%); }
+  .head .t{ font-size:16px; font-weight:800; color:var(--title); }
+  .prog{ font-size:12.5px; font-weight:700; color:var(--muted); }
+
+  .body{ padding:24px 22px 22px; }
+  .stage-label{ font-size:12px; font-weight:800; letter-spacing:.5px; margin-bottom:6px; }
+  .sl-plain{ color:var(--muted); } .sl-hint{ color:#5b6b7b; }
+
+  .frac{ display:inline-flex; flex-direction:column; text-align:center; vertical-align:middle; margin:0 4px; line-height:1.06; }
+  .frac .num{ border-bottom:2.4px solid currentColor; padding:0 6px; }
+  .frac .den{ padding:0 6px; }
+
+  /* 흰색(맨) 문제 */
+  .plainq{ display:flex; align-items:center; justify-content:center; gap:4px; font-size:30px; font-weight:700;
+           padding:16px 0 6px; color:#2b3a48; }
+  .op{ font-size:26px; margin:0 6px; color:#5a6d7e; }
+  .fi{ display:inline-flex; flex-direction:column; align-items:center; margin-left:8px; padding:4px 6px; border-radius:9px; border:1.5px solid transparent; }
+  .fi input{ width:52px; height:38px; text-align:center; font-size:22px; font-weight:800; color:var(--title);
+             border:1.8px solid #c2cedb; border-radius:8px; font-family:inherit; outline:none; }
+  .fi input:focus{ border-color:var(--blue); box-shadow:0 0 0 3px #d8ecf9; }
+  .fi .fline{ width:56px; border-top:2.4px solid #33465a; margin:4px 0; }
+  .fi.ok{ background:#e7f7ee; border-color:#8bd6ab; } .fi.no{ background:#eef1f5; border-color:#9aa7b5; }
+
+  .center{ text-align:center; }
+  .btn{ border:none; border-radius:11px; padding:12px 26px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; margin-top:16px; }
+  .btn.go{ color:#fff; background:linear-gradient(135deg,#ff8a5c,#ff5a7a); box-shadow:0 3px 8px rgba(255,90,122,.35); }
+  .btn.next{ color:#fff; background:linear-gradient(135deg,#4cc0e0,#2079c0); box-shadow:0 3px 8px rgba(32,121,192,.3); }
+  .btn.ghost{ color:#5a6d7e; background:#eef2f6; border:1.5px solid #d3dbe3; margin-left:8px; }
+
+  .result{ text-align:center; font-size:17px; font-weight:800; margin-top:14px; min-height:24px; }
+  .result.good{ color:#2e9e5b; } .result.bad{ color:#5b6b7b; }
+
+  /* 오답 진단 배너 */
+  .diag{ display:none; margin-top:18px; border-radius:12px; padding:12px 16px; font-size:14px; font-weight:700;
+         background:#eef1f5; border:1.5px solid #cbd5e1; color:#43536a; display:flex; gap:10px; align-items:flex-start; }
+  .diag .ic{ font-size:18px; }
+  .diag .sub{ display:block; font-size:12.5px; font-weight:600; color:#6b7a8b; margin-top:3px; }
+
+  /* 색상 스캐폴딩 (틀리면 등장) */
+  .scaffold{ display:none; margin-top:16px; border:1.5px dashed var(--peachb); border-radius:14px; padding:14px 14px 12px; background:#fffdf7; }
+  .scaffold .cap{ font-size:12.5px; font-weight:800; color:#d06a2a; margin-bottom:12px; text-align:center; }
+  .sc-card{ border:1.5px solid var(--cardbd); border-radius:12px; overflow:hidden; background:#fff; }
+  .sc-row{ display:flex; border-top:1px solid #eef2f6; }
+  .sc-row:first-child{ border-top:none; }
+  .sc-lab{ flex:0 0 54px; background:#f6f8fb; display:flex; align-items:center; justify-content:center;
+           font-size:12.5px; font-weight:800; color:#5a6d7e; border-right:1px solid #eef2f6; }
+  .sc-body{ flex:1; padding:10px 8px; display:flex; align-items:center; justify-content:center; }
+  .sc-note{ text-align:center; font-size:12px; color:#8a6d3a; margin-top:10px; }
+  .sc-note b{ font-weight:800; color:#222; }
+  /* 풀이·주어진 = 칸막이(테두리) 표, 글자는 검정 / 색은 칸 배경 */
+  .solve{ border-collapse:collapse; margin:2px auto; }
+  .solve th, .solve td{ border:1.6px solid #b3bece; text-align:center; color:#222; }
+  .solve th{ font-size:12px; font-weight:800; padding:5px 12px; }
+  .solve td{ font-size:20px; padding:9px 14px; }
+  .solve td.op, .solve th.op{ border:none; font-size:18px; color:#555; padding:0 7px; background:#fff; }
+  .col-start { background:#fde0dc; }   /* 처음 = 빨강 칸 */
+  .col-minus { background:#fdeacd; }   /* 빼는 값 = 주황 칸 */
+  .col-calc  { background:#ffffff; }   /* 계산 = 흰 칸 */
+  .col-result{ background:#e3f5ea; }   /* 남은 값 = 초록 칸 */
+  .steps{ display:flex; align-items:flex-start; justify-content:center; }
+  .stepcol{ display:flex; flex-direction:column; align-items:center; }
+  .rolelab{ height:15px; font-size:10.5px; font-weight:800; margin-bottom:6px; letter-spacing:.2px; }
+  .cell{ text-align:center; padding:11px 12px; border-radius:9px; font-size:21px; border:1.6px solid transparent; }
+  .cell.start { background:#fde3e0; border-color:#f4bcb5; }   /* 빨 = 처음 */
+  .cell.minus { background:#fdecd6; border-color:#f6d3a6; }   /* 주 = 빼는 값 */
+  .cell.calc  { background:#fff;    border-color:#e2e8ef; }   /* 계산 = 색 없음(흰색), 숫자만 각자 색 */
+  .cell.result{ background:#e7f7ee; border-color:#8bd6ab; }   /* 초 = 남은 값 */
+  .opc{ width:32px; height:32px; margin:0 3px; border-radius:50%; border:1.6px solid var(--cardbd); background:#fff;
+        display:flex; align-items:center; justify-content:center; font-size:15px; color:#647688; font-weight:700; }
+  .revealans{ color:#1f9d57; font-weight:800; }
+
+  .foot{ text-align:center; font-size:11.5px; color:#a7b4c1; margin-top:16px; }
+  .foot b{ color:var(--muted); }
+  .done{ text-align:center; padding:20px; }
+  .done .big{ font-size:22px; font-weight:800; color:var(--title); }
+  .done .sm{ font-size:14px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head"><span class="t">적응형 학습 · 진분수의 뺄셈</span><span class="prog" id="prog"></span></div>
+    <div class="body" id="body"></div>
+  </div>
+  <div class="foot"><b>CLUMAP</b> · 흰 문제 → 틀리면 오답 진단 + 색상 힌트 등장 → 다시 풀기 · 프로토콜 데모</div>
+</div>
+
+<script>
+  /* ===== 문제 데이터: [분자a, 분자b, 분모d]  (a/d − b/d) ===== */
+  const problems = [ [7,4,9], [5,2,6], [8,3,10] ];
+  let idx = 0;        // 현재 문제
+  let attempt = 0;    // 현재 문제 시도 횟수
+
+  const body = document.getElementById('body');
+  const prog = document.getElementById('prog');
+
+  function fracHTML(n,d,cls){ cls=cls||''; return `<span class="frac ${cls}"><span class="num">${n}</span><span class="den">${d}</span></span>`; }
+  /* 분자에 색을 입힌 분수 (레인보우 연결용) */
+  const cA='#e5443a', cB='#ef8a2b', cAns='#2e9e5b';   // 빨주노초: 처음=빨강, 빼는 값=주황, (계산=노랑), 남은 값=초록
+  function fracColored(n,d,color){ return `<span class="frac"><span class="num" style="color:${color}">${n}</span><span class="den">${d}</span></span>`; }
+
+  /* 수직선 자동 생성 (문제 1 카드 스타일 재사용, 분모 d에 맞춰) */
+  function drawNumberLine(a,b,d){
+    const x0=34, x1=534, y=64, span=x1-x0;
+    const X = v => x0 + v*(span/d);        // 분자 v칸의 x좌표
+    const xa = X(a), xr = X(a-b);
+    let ticks='';
+    for(let i=0;i<=d;i++){ const x=X(i); const big=(i===0||i===d); ticks += `<line x1="${x}" y1="${big?y-8:y-6}" x2="${x}" y2="${big?y+8:y+6}" stroke="#4a5b6b" stroke-width="${big?1.6:1.2}"/>`; }
+    return `<svg viewBox="0 0 560 108" width="100%" style="max-width:520px;max-height:96px;">
+      <defs>
+        <marker id="rr" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${cA}"/></marker>
+        <marker id="br" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${cB}"/></marker>
+      </defs>
+      <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#4a5b6b" stroke-width="2"/>
+      ${ticks}
+      <text x="${x0}" y="${y+24}" font-size="12" text-anchor="middle" fill="#222">0</text>
+      <text x="${x1}" y="${y+24}" font-size="12" text-anchor="middle" fill="#222">1</text>
+      <line x1="${x0}" y1="${y-30}" x2="${xa-8}" y2="${y-30}" stroke="${cA}" stroke-width="2" marker-end="url(#rr)"/>
+      <text x="${xa+12}" y="${y-34}" font-size="12" fill="#222" font-weight="bold" text-anchor="middle">${a}/${d}</text>
+      <circle cx="${xa}" cy="${y}" r="4.5" fill="${cA}"/>
+      <line x1="${xa}" y1="${y+24}" x2="${xr+8}" y2="${y+24}" stroke="${cB}" stroke-width="2" marker-end="url(#br)"/>
+      <text x="${(xa+xr)/2}" y="${y+40}" font-size="12" fill="#222" text-anchor="middle">− ${b}/${d}</text>
+      <circle cx="${xr}" cy="${y}" r="5" fill="${cAns}"/>
+      <text x="${xr}" y="${y-14}" font-size="12" fill="#222" font-weight="bold" text-anchor="middle">${a-b}/${d}</text>
+    </svg>`;
+  }
+
+  /* ===== 오답 진단 엔진 ===== */
+  function diagnose(sn, sd, a, b, d){
+    const ans = a - b;
+    if (isNaN(sn) || isNaN(sd))      return {ic:'✏️', msg:'분자와 분모를 모두 적어볼까요?', sub:'위 칸은 분자, 아래 칸은 분모예요.'};
+    if (sd !== d)                    return {ic:'🟡', msg:'분모는 그대로 둬요!', sub:'분모('+d+')끼리는 빼지 않아요. 분모는 바뀌지 않아요.'};
+    if (sn === a + b)                return {ic:'➖', msg:'이건 뺄셈이에요.', sub:'분자를 더하지 말고, '+a+' − '+b+' 로 빼요.'};
+    if (sn === b - a)                return {ic:'🔁', msg:'빼는 순서를 확인해요.', sub:'앞의 수에서 뒤의 수를 빼요: '+a+' − '+b+'.'};
+    return {ic:'🧮', msg:'분자 계산을 다시 해봐요.', sub:a+' − '+b+' 는 얼마일까요? 분자끼리만 빼요.'};
+  }
+
+  /* ===== 화면 렌더 ===== */
+  function render(){
+    const [a,b,d] = problems[idx];
+    attempt = 0;
+    prog.textContent = '문제 ' + (idx+1) + ' / ' + problems.length;
+    body.innerHTML = `
+      <div class="stage-label sl-plain">STEP 1 · 스스로 풀기</div>
+      <div class="plainq">
+        ${fracHTML(a,d)}<span class="op">−</span>${fracHTML(b,d)}<span class="op">=</span>
+        <span class="fi" id="fi"><input id="in-n" inputmode="numeric" autocomplete="off"><span class="fline"></span><input id="in-d" inputmode="numeric" autocomplete="off"></span>
+      </div>
+      <div class="center"><button class="btn go" id="check">확인</button></div>
+      <div class="result" id="result"></div>
+
+      <div class="diag" id="diag"></div>
+
+      <div class="scaffold" id="scaffold">
+        <div class="cap">🌈 처음(빨강 칸)에서 빼는 값(주황 칸)을 덜면 남은 값(초록 칸)!</div>
+        <div class="sc-card">
+          <div class="sc-row">
+            <div class="sc-lab">주어진</div>
+            <div class="sc-body">
+              <table class="solve">
+                <tr><th class="col-start">처음</th><th class="col-minus">빼는 값</th></tr>
+                <tr><td class="col-start">${fracHTML(a,d)}</td><td class="col-minus">${fracHTML(b,d)}</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-lab">구하기</div>
+            <div class="sc-body" style="font-size:14px; justify-content:flex-start;">남은 값(초록 칸)은 얼마일까요?</div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-lab">표시</div>
+            <div class="sc-body">${drawNumberLine(a,b,d)}</div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-lab">풀이</div>
+            <div class="sc-body">
+              <table class="solve">
+                <tr>
+                  <th class="col-start">처음</th><th class="op"></th>
+                  <th class="col-minus">빼는 값</th><th class="op"></th>
+                  <th class="col-calc">계산</th><th class="op"></th>
+                  <th class="col-result">남은 값</th>
+                </tr>
+                <tr>
+                  <td class="col-start">${fracHTML(a,d)}</td><td class="op">−</td>
+                  <td class="col-minus">${fracHTML(b,d)}</td><td class="op">=</td>
+                  <td class="col-calc">${fracHTML(a+' − '+b, d)}</td><td class="op">=</td>
+                  <td class="col-result" id="finalcell">${fracHTML('?', d)}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="sc-note">
+          <b>${a}</b>(처음)에서 <b>${b}</b>(빼는 값)을 빼면 <b>${a-b}</b>(남은 값). 분모 ${d}는 그대로예요!
+        </div>
+      </div>
+    `;
+    document.getElementById('check').addEventListener('click', check);
+    document.getElementById('in-n').focus();
+  }
+
+  function check(){
+    const [a,b,d] = problems[idx];
+    const sn = parseInt(document.getElementById('in-n').value, 10);
+    const sd = parseInt(document.getElementById('in-d').value, 10);
+    const fi = document.getElementById('fi');
+    const result = document.getElementById('result');
+    const diag = document.getElementById('diag');
+    const scaffold = document.getElementById('scaffold');
+    attempt++;
+
+    const correct = (sn === a - b) && (sd === d);
+    fi.classList.remove('ok','no');
+
+    if (correct){
+      fi.classList.add('ok');
+      result.className = 'result good';
+      result.textContent = attempt === 1 ? '⭕ 정답! 한 번에 맞혔어요 🎉' : '⭕ 정답! 색상 힌트로 잘 고쳤어요 👏';
+      document.getElementById('check').style.display = 'none';
+      addNext();
+      return;
+    }
+
+    // 오답 처리
+    fi.classList.add('no');
+    result.className = 'result bad';
+    result.textContent = attempt >= 2 ? '한 번 더 볼까요? 아래 색상 풀이를 확인해요.' : '조금 아쉬워요. 색상 힌트를 보고 다시!';
+    const dg = diagnose(sn, sd, a, b, d);
+    diag.style.display = 'flex';
+    diag.innerHTML = `<span class="ic">${dg.ic}</span><div>${dg.msg}<span class="sub">${dg.sub}</span></div>`;
+
+    // 색상 스캐폴딩 등장
+    document.querySelector('.sl-plain').textContent = 'STEP 2 · 색상 힌트로 다시 풀기';
+    document.querySelector('.sl-plain').className = 'stage-label sl-hint';
+    scaffold.style.display = 'block';
+
+    if (attempt >= 2){
+      // 두 번째 오답 → 정답까지 색상으로 공개
+      document.getElementById('finalcell').innerHTML = fracHTML(a-b, d);
+      document.getElementById('check').style.display = 'none';
+      addNext(true);
+    }
+  }
+
+  function addNext(reveal){
+    const result = document.getElementById('result');
+    const btn = document.createElement('button');
+    btn.className = 'btn next';
+    btn.textContent = (idx < problems.length-1) ? '다음 문제 →' : '학습 마치기';
+    btn.onclick = () => {
+      if (idx < problems.length-1){ idx++; render(); }
+      else finish();
+    };
+    result.after(btn);
+    // 정답을 아직 공개 안 한 1차 오답이면, '다시 풀기'로 재도전도 가능
+  }
+
+  function finish(){
+    prog.textContent = '완료';
+    body.innerHTML = `<div class="done">
+      <div class="big">🎉 오늘 학습 완료!</div>
+      <div class="sm">스스로 풀고, 틀린 건 색상 힌트로 고쳤어요.<br>이 과정(오답 진단 → 맞춤 색상 힌트)이 적응형 프로토콜의 핵심이에요.</div>
+    </div>`;
+  }
+
+  render();
+</script>
+</body>
+</html>

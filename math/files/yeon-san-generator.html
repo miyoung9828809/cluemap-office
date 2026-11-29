@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<title>콩콩연산 — 클루맵 특허 연산 생성기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  body { font-family: var(--wfont, "Malgun Gothic"), sans-serif; background: #f0f0eb; color: #333; }
+  #controls { background: #fff; padding: 14px 20px; border-bottom: 2px solid #ddd; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+  #controls label { font-size: 13px; color: #555; }
+  select, input[type=number] { padding: 6px 8px; font-size: 14px; border: 1px solid #bbb; border-radius: 6px; font-family: inherit; max-width: 300px; }
+  button { padding: 8px 16px; font-size: 14px; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: bold; }
+  #btnNew { background: #7FB069; color: #fff; }
+  #btnStu { background: #6FA8DC; color: #fff; }
+  #btnTch { background: #E07A6B; color: #fff; }
+  .paper { width: 286mm; height: 198mm; margin: 16px auto; background: #fff; padding: 6mm 8mm 10mm; box-shadow: 0 2px 10px rgba(0,0,0,.15); position: relative; display: flex; flex-direction: column; }
+  .hdr { border: 2px solid var(--sc, #FFA94D); border-radius: 14px; padding: 8px 14px; display: flex; justify-content: space-between; font-size: 14px; }
+  .meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: 6px 2px; font-size: 12px; color: #888; }
+  .chip { background: var(--sc, #F5BE8F); color: #5a4632; border-radius: 8px; padding: 1px 10px; font-weight: bold; font-size: 12px; }
+  .explain { font-size: 12px; color: #777; margin: 2px 2px 6px; }
+  .howto { border: 1.2px solid var(--sc); border-left-width: 5px; border-radius: 0 8px 8px 0; background: #fffdf8; padding: 7px 12px; margin: 0 2px 10px; font-size: 12.5px; color: #444; line-height: 1.6; }
+  .howto b { color: var(--sc); font-weight: bold; margin-right: 4px; }
+  .howto .ex { color: #c0392b; font-weight: bold; }
+  .timebar { font-size: 12px; color: #666; margin: 0 2px 12px; }
+  .items { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; flex: 1; grid-auto-rows: minmax(50px, 78px); align-content: space-evenly; align-items: center; }
+  .items.threecol { grid-template-columns: 1fr 1fr 1fr; }
+  .items.onecol { grid-template-columns: 1fr; }
+  .item { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+  .eq { font-size: var(--eqsize, 22px); white-space: nowrap; margin-left: auto; }
+  .fr { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; font-size: 15px; line-height: 1.05; margin: 0 2px; }
+  .fr .n { border-bottom: 1.4px solid #333; padding: 0 3px; }
+  .abox { min-width: var(--boxw, 58px); height: var(--boxw, 58px); padding: 0 6px; border: 1.8px solid var(--abox, #9a9a9a); border-radius: var(--boxr, 10px); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #c0392b; font-weight: bold; vertical-align: middle; }
+  .abox span { visibility: hidden; }
+  body.teacher .abox span { visibility: visible; }
+  .track { display: grid; border: 1.2px solid var(--tb); border-radius: 8px; overflow: hidden; }
+  .withboard { display: flex; gap: 26px; flex: 1; align-items: flex-start; min-height: 0; }
+  .withboard .items { flex: 1; align-content: start; grid-auto-rows: min-content; gap: 18px 24px; padding-top: 4px; }
+  .withboard .bigboard { flex: 0 0 auto; }
+  .bigboard { display: grid; grid-template-columns: repeat(10, 42px); border: 1.5px solid var(--tb); align-self: center; border-radius: 10px; overflow: hidden; }
+  .bigboard .cell { font-size: 12px; border-bottom: 1.2px solid var(--sc); }
+  .withboard .items .eq { margin: 0 auto; }
+  .items.onecol .item:not(:has(.track)) .eq { margin: 0 auto; }
+  .bigboard .anchor { color: #5B8DB8; font-weight: bold; }
+  .cell { border: 0.8px solid var(--tb, #F5B195); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .cell.band { background: var(--band, #E3F0D8) !important; }
+  .cell.gone { border-width: 0; }
+  .cell .ansn { color: #c0392b; font-weight: bold; visibility: hidden; }
+  body.teacher .cell .ansn { visibility: visible; }
+  .cell .trace { color: #c8c8c8; }
+  .grid100 { display: grid; grid-template-rows: repeat(10, 40px); grid-template-columns: repeat(10, 58px); border: 1.5px solid var(--sc); margin: 0 auto; }
+  .grid100 .cell { font-size: 16px; }
+  body.box-line .abox { border-width: 0 0 2.2px 0; border-radius: 0; }
+  .item { min-height: 60px; max-width: 100%; overflow: hidden; }
+  .item.tworow { justify-content: center; gap: 18px; min-height: 52px; }
+  .item.trackrow { justify-content: center; gap: 16px; }
+  .item.trackrow .eq { margin-left: 0; }
+  .item.tworow .eq2 { font-size: 20px; white-space: nowrap; display: inline-flex; align-items: center; }
+  .eq { min-width: 0; }
+  .item.trackonly { justify-content: center; }
+  .beads { display: flex; gap: 10px; align-items: center; }
+  .pv { display: flex; gap: 10px; align-items: flex-end; }
+  .pvcol { text-align: center; }
+  .pvcol .blocks { display: flex; flex-wrap: wrap; gap: 2px; width: 62px; justify-content: center; align-items: flex-end; min-height: 34px; }
+  .pvcol .h { width: 15px; height: 15px; background: var(--sc); border-radius: 2px; }
+  .pvcol .t { width: 5px; height: 17px; background: var(--band); border: 1px solid var(--sc); }
+  .pvcol .o { width: 6px; height: 6px; background: var(--sc); border-radius: 50%; }
+  .pvcol .cap { font-size: 11px; color: #888; margin-top: 3px; }
+  .ordmark { position: relative; display: inline-block; }
+  .ordmark::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: var(--sc); border-radius: 2px; }
+  .ordnum { font-size: 10px; color: var(--sc); font-weight: bold; vertical-align: super; margin-left: 1px; }
+  .orderhint { font-size: 11px; color: #999; margin-left: 8px; }
+  .chkrow { display: flex; flex-direction: column; gap: 3px; }
+  .chkrow .line1 { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+  .chkrow .line2 { font-size: 12px; color: #888; display: flex; align-items: center; gap: 5px; }
+  .chkrow .minibox { display: inline-block; width: 34px; height: 22px; border: 1.2px solid #bbb; border-radius: 4px; vertical-align: middle; }
+  .parts { display: flex; gap: 6px; }
+  .part { border: 1.4px solid var(--sc); border-radius: 8px; min-width: 40px; height: 38px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; padding: 3px; }
+  .part i { width: 7px; height: 7px; border-radius: 50%; background: var(--band); border: 1px solid var(--sc); display: block; }
+  .bgrp { display: flex; gap: 3px; padding: 4px 6px; border: 1.3px solid var(--sc); border-radius: 8px; background: #fff; min-height: 26px; align-items: center; }
+  .bgrp i { width: 11px; height: 11px; border-radius: 50%; background: var(--band); border: 1px solid var(--sc); display: block; }
+  .bgrp.blank i { visibility: hidden; }
+  body.teacher .bgrp.blank i { visibility: visible; }
+  .dectrack { display: grid; grid-template-columns: repeat(10, 17px); grid-auto-rows: 26px; border: 1.3px solid var(--sc); border-radius: 6px; overflow: hidden; }
+  .dectrack div { border-right: 0.8px solid var(--sc); }
+  .dectrack div.f { background: var(--band); }
+  .dectrack div.half { border-right-width: 2px; border-right-color: #7CB342; }
+  .numline { position: relative; height: 34px; width: 260px; }
+  .numline .ax { position: absolute; top: 16px; left: 0; right: 0; height: 2px; background: var(--sc); }
+  .numline b { position: absolute; top: 9px; width: 2px; height: 16px; background: var(--sc); }
+  .numline s { position: absolute; top: 26px; font-size: 10px; color: #888; text-decoration: none; transform: translateX(-50%); }
+  .numline em { position: absolute; top: 2px; width: 9px; height: 9px; border-radius: 50%; background: #c0392b; transform: translateX(-50%); font-style: normal; }
+  .groups { display: flex; gap: 8px; align-items: center; }
+  .mulrow { width: 100%; }
+  .mulrow .mtitle { font-size: 14px; margin-bottom: 6px; }
+  .mulrow .mtitle b { color: var(--sc); }
+  .mulcells { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mulcells .mc { min-width: 40px; height: 32px; border: 1.4px solid #9a9a9a; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .mulcells .mc.given { border-color: var(--sc); background: var(--band); color: #333; }
+  .mulcells .mc .av { color: #c0392b; font-weight: bold; visibility: hidden; }
+  body.teacher .mulcells .mc .av { visibility: visible; }
+  .grp { width: 46px; height: 42px; border: 1.4px solid var(--sc); border-radius: 8px; background: #fff; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; padding: 3px; }
+  .grp i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc); display: block; visibility: hidden; }
+  body.teacher .grp i { visibility: visible; }
+  .dots { display: flex; flex-wrap: wrap; gap: 3px; max-width: 130px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--band); border: 1px solid var(--sc); display: block; }
+  .story { display: flex; gap: 14px; align-items: flex-start; width: 100%; }
+  .story .qtext { flex: 1; font-size: 15px; line-height: 1.65; }
+  .story .ansline { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .story .lbl { font-size: 12px; color: #888; }
+  .story .sikline { border-bottom: 1.5px solid #9a9a9a; width: 170px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: #c0392b; font-weight: bold; }
+  .story .sikline span { visibility: hidden; }
+  body.teacher .story .sikline span { visibility: visible; }
+  .tag { font-size: 10px; color: #fff; background: var(--sc); border-radius: 6px; padding: 1px 7px; margin-right: 8px; font-weight: bold; min-width: 26px; text-align: center; }
+  .qno { font-size: 13px; color: #999; margin-right: 4px; min-width: 20px; }
+  .judge { margin-top: 12px; border-top: 1.5px dashed #ccc; padding-top: 8px; font-size: 12px; color: #555; }
+  .judge b { color: var(--sc); }
+  .chklist { column-count: 3; column-gap: 18px; font-size: 11px; }
+  .chklist .grp { break-inside: avoid; margin-bottom: 8px; }
+  .chklist .gname { font-weight: bold; color: var(--sc); font-size: 12px; margin-bottom: 3px; border-bottom: 1px solid var(--sc); padding-bottom: 2px; }
+  .chklist .row { display: flex; align-items: center; gap: 5px; padding: 1px 0; }
+  .chklist .bx { width: 10px; height: 10px; border: 1px solid #999; border-radius: 2px; flex: 0 0 auto; }
+  .chklist .cd { color: #888; min-width: 46px; }
+  .report { font-size: 13px; line-height: 2.1; }
+  .report .fld { border-bottom: 1px solid #bbb; display: inline-block; min-width: 90px; }
+  .report .sec { margin-top: 10px; padding: 8px 12px; border: 1.2px solid var(--sc); border-left-width: 5px; border-radius: 0 8px 8px 0; }
+  .report .sec b { color: var(--sc); }
+  .stdtable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .stdtable th, .stdtable td { border: 1px solid #ccc; padding: 5px 8px; text-align: center; }
+  .stdtable th { background: var(--band); font-weight: bold; }
+  .stdtable td.l { text-align: left; }
+  .fbar { display: flex; border: 1.5px solid var(--sc); border-radius: 6px; overflow: hidden; height: 44px; }
+  .fbar div { border-right: 1px solid var(--sc); flex: 1; }
+  .fbar div:last-child { border-right: 0; }
+  .fbar div.on { background: var(--band); }
+  .fbar div.ansfill { background: transparent; }
+  body.teacher .fbar div.ansfill { background: var(--band); }
+  .barwrap { display: flex; align-items: center; gap: 14px; width: 100%; }
+  .barwrap > .fbar { flex: 0 0 auto; width: 260px; height: 44px; }
+  .barpair { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; width: 260px; }
+  .barpair .fbar { flex: 0 0 auto; width: 100%; height: 34px; }
+  .colorboard { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+  .cbwrap { position: relative; }
+  .cbgrid { display: grid; grid-template-columns: repeat(10, 48px); grid-template-rows: repeat(5, 40px); border: 1.6px solid var(--sc); border-radius: 10px; overflow: hidden; }
+  .cbgrid .cell { border-bottom: 1.1px solid var(--sc); font-size: 12px; position: relative; }
+  .cbgrid .cell.band { background: var(--band) !important; }
+  .cbstart { position: absolute; left: 4px; top: 6px; font-size: 15px; color: #67C25A; font-weight: bold; }
+  .cbmark { position: absolute; inset: 3px; border-radius: 50%; opacity: .55; }
+  body.teacher .cbmark.hide { display: block; }
+  .cbmark.hide { display: none; }
+  .cbtasks { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center; font-size: 15px; }
+  .cbtasks .task { display: flex; align-items: center; gap: 7px; }
+  .cbswatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid #aaa; }
+  .qrbox { position: absolute; bottom: 6mm; left: 12mm; display: flex; align-items: center; gap: 8px; }
+  .qrbox canvas { display: block; }
+  .qrbox .qrlabel { font-size: 10px; color: #999; line-height: 1.4; }
+  .footer { position: absolute; bottom: 6mm; right: 12mm; font-size: 11px; color: #b8860b; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+  .footer img { height: 34px; width: auto; }
+  @media print {
+    #controls { display: none; }
+    html, body { background: #fff; margin: 0; padding: 0; }
+    .paper { box-shadow: none; margin: 0 auto; width: 286mm; height: 198mm; padding: 6mm 8mm 10mm; page-break-after: always; }
+    .paper:last-child { page-break-after: auto; }
+  }
+  @page { size: A4 landscape; margin: 5mm; }
+</style>
+</head>
+<body>
+<div id="controls">
+  <label>단계:
+    <select id="selStage"></select>
+  </label>
+  <label>워크지 페이지:
+    <select id="selPage"></select>
+  </label>
+  <label>판 번호: <input type="number" id="inSeed" value="1" min="1" max="999" style="width:60px"></label>
+  <label>장수:
+    <select id="selCopies"><option value="1" selected>1장</option><option value="2">2장</option><option value="3">3장</option><option value="5">5장</option><option value="10">10장</option><option value="20">20장</option></select>
+  </label>
+  <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chkDuplex" onchange="build()"> 양면 (앞·뒤 2판)</label>
+  <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chkQR" onchange="build()"> QR 정답 (채점용)</label>
+  <button id="btnNew" onclick="newSet()">새 문제 만들기</button>
+  <button id="btnStu" onclick="printAs(false)">학생용 인쇄</button>
+  <button id="btnTch" onclick="printAs(true)">교사용 인쇄 (정답)</button>
+  <button id="btnColor" onclick="togglePanel()" style="background:#A48ED8;color:#fff">색상 설계</button>
+  <span style="font-size:12px;color:#999">※ 인쇄 창에서 용지 <b>가로(A4)</b> · 배율 <b>100%</b> · <b>배경 그래픽 켜기</b>를 확인하세요 (색띠 인쇄에 필요)</span>
+  <div id="colorPanel" style="display:none;width:100%;padding:10px 4px 2px;border-top:1px dashed #ddd;margin-top:6px;align-items:center;gap:16px">
+    <label>테마 <select id="dTheme" onchange="applyTheme()"><option value="basic">기본(무지개)</option><option value="pastel">파스텔</option><option value="vivid">비비드</option><option value="ink">잉크절약(흑백)</option></select></label>
+    <label>글자 크기 <select id="dSize"><option value="22">보통</option><option value="25">크게</option><option value="28">아주 크게</option></select></label>
+    <label>답상자 <select id="dBox"><option value="rect">사각</option><option value="round">둥근</option><option value="line">밑줄</option></select></label>
+    <label>서체 <select id="dFont"><option value="Malgun Gothic">고딕(기본)</option><option value="Batang">명조</option><option value="Comic Sans MS">둥근 손글씨</option></select></label>
+    <label>현재 단계색 <input type="color" id="cStage"></label>
+    <label>색띠 <input type="color" id="cBand" value="#D7E4C0"></label>
+    <label>답상자 테두리 <input type="color" id="cAbox" value="#8C8C8C"></label>
+    <button onclick="saveColors()" style="background:#7FB069;color:#fff;padding:5px 12px">저장</button>
+    <button onclick="copyColors()" style="background:#6FA8DC;color:#fff;padding:5px 12px">색상값 복사</button>
+    <button onclick="resetColors()" style="background:#B8B8B8;color:#fff;padding:5px 12px">초기화</button>
+    <span style="font-size:11px;color:#999">저장하면 이 컴퓨터에서 계속 유지 · "복사"로 pptx 원본 반영용 값 전달</span>
+  </div>
+</div>
+
+<div id="pages"></div>
+
+<script>
+const LOGO_B64 = "data:image/png;base64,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";
+// ===== 경량 QR 생성기 (byte mode, EC-L, ver 1~10) =====
+const QR = (() => {
+  const EXP = new Array(512), LOG = new Array(256);
+  (() => { let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
+  const mul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  function rsGen(n) { let p = [1];
+    for (let i = 0; i < n; i++) { const q = [...p, 0];
+      for (let j = 0; j < p.length; j++) q[j + 1] ^= mul(p[j], EXP[i]);
+      p = q; }
+    return p; }
+  function rsEncode(data, ecLen) {
+    const gen = rsGen(ecLen), res = new Array(ecLen).fill(0);
+    for (const d of data) { const factor = d ^ res[0];
+      res.shift(); res.push(0);
+      for (let i = 0; i < ecLen; i++) res[i] ^= mul(gen[i + 1], factor); }
+    return res; }
+  // 버전별 [총 코드워드, EC코드워드/블록, 블록1수, 블록1데이터, 블록2수, 블록2데이터] (EC-L)
+  const VER = {
+    1:[26,7,1,19,0,0], 2:[44,10,1,34,0,0], 3:[70,15,1,55,0,0], 4:[100,20,1,80,0,0],
+    5:[134,26,1,108,0,0], 6:[172,18,2,68,0,0], 7:[196,20,2,78,0,0], 8:[242,24,2,97,0,0],
+    9:[292,30,2,116,0,0], 10:[346,18,2,68,2,69],
+  };
+  const ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  function capacity(v) { const [tot, ec, b1, d1, b2, d2] = VER[v]; return b1 * d1 + b2 * d2; }
+  function pickVersion(len) { for (let v = 1; v <= 10; v++) { const cap = capacity(v);
+      const lenBits = v < 10 ? 8 : 16; const need = Math.ceil((4 + lenBits + len * 8) / 8);
+      if (need <= cap) return v; } throw new Error("데이터가 너무 김"); }
+  function makeBits(bytes, v) {
+    const bits = []; const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    push(4, 4); push(bytes.length, v < 10 ? 8 : 16);
+    for (const b of bytes) push(b, 8);
+    const cap = capacity(v) * 8;
+    for (let i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const pad = [0xEC, 0x11]; let k = 0;
+    while (bits.length < cap) { push(pad[k++ % 2], 8); }
+    const out = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; out.push(b); }
+    return out; }
+  function interleave(dataCw, v) {
+    const [tot, ecLen, b1, d1, b2, d2] = VER[v];
+    const blocks = []; let idx = 0;
+    for (let i = 0; i < b1; i++) { const d = dataCw.slice(idx, idx + d1); idx += d1; blocks.push({ d, e: rsEncode(d, ecLen) }); }
+    for (let i = 0; i < b2; i++) { const d = dataCw.slice(idx, idx + d2); idx += d2; blocks.push({ d, e: rsEncode(d, ecLen) }); }
+    const res = []; const maxD = Math.max(...blocks.map(b => b.d.length));
+    for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.d.length) res.push(b.d[i]);
+    for (let i = 0; i < ecLen; i++) for (const b of blocks) res.push(b.e[i]);
+    return res; }
+  function buildMatrix(v, cw) {
+    const n = 17 + v * 4;
+    const m = Array.from({ length: n }, () => new Array(n).fill(null));
+    const set = (r, c, val) => { if (r >= 0 && r < n && c >= 0 && c < n) m[r][c] = val; };
+    const finder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inR = r >= 0 && r < 7, inC = c >= 0 && c < 7;
+        let val = 0;
+        if (inR && inC) { const edge = r === 0 || r === 6 || c === 0 || c === 6;
+          const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          val = (edge || core) ? 1 : 0; }
+        set(r0 + r, c0 + c, val); } };
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    for (let i = 8; i < n - 8; i++) { m[6][i] = i % 2 === 0 ? 1 : 0; m[i][6] = i % 2 === 0 ? 1 : 0; }
+    const al = ALIGN[v];
+    for (const r of al) for (const c of al) {
+      if ((r <= 8 && c <= 8) || (r <= 8 && c >= n - 9) || (r >= n - 9 && c <= 8)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+        m[r + dr][c + dc] = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0; }
+    m[n - 8][8] = 1; // dark module
+    // 포맷 영역 예약
+    for (let i = 0; i < 9; i++) { if (m[8][i] === null) m[8][i] = 2; if (m[i][8] === null) m[i][8] = 2; }
+    for (let i = n - 8; i < n; i++) { if (m[8][i] === null) m[8][i] = 2; if (m[i][8] === null) m[i][8] = 2; }
+    // 데이터 배치
+    let bitIdx = 0; const bitAt = i => (cw[i >> 3] >> (7 - (i & 7))) & 1;
+    let up = true;
+    for (let col = n - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < n; i++) { const row = up ? n - 1 - i : i;
+        for (let k = 0; k < 2; k++) { const c = col - k;
+          if (m[row][c] === null) { m[row][c] = bitIdx < cw.length * 8 ? bitAt(bitIdx) : 0; bitIdx++; } } }
+      up = !up; }
+    return m; }
+  const MASKS = [ (r,c)=>(r+c)%2===0, (r,c)=>r%2===0, (r,c)=>c%3===0, (r,c)=>(r+c)%3===0,
+    (r,c)=>((r>>1)+Math.floor(c/3))%2===0, (r,c)=>((r*c)%2+(r*c)%3)===0,
+    (r,c)=>(((r*c)%2+(r*c)%3)%2)===0, (r,c)=>(((r+c)%2+(r*c)%3)%2)===0 ];
+  function applyMask(m, maskIdx, reserved) {
+    const n = m.length, out = m.map(r => [...r]);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (!reserved[r][c] && MASKS[maskIdx](r, c)) out[r][c] ^= 1;
+    return out; }
+  function formatBits(maskIdx) {
+    const ecL = 1; // L = 01
+    let data = (ecL << 3) | maskIdx;
+    let rem = data << 10;
+    for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+    let bits = ((data << 10) | rem) ^ 0x5412;
+    return bits; }
+  function placeFormat(m, maskIdx) {
+    const n = m.length, f = formatBits(maskIdx);
+    const bit = i => (f >> i) & 1;
+    for (let i = 0; i <= 5; i++) m[8][i] = bit(i);
+    m[8][7] = bit(6); m[8][8] = bit(7); m[7][8] = bit(8);
+    for (let i = 9; i <= 14; i++) m[14 - i][8] = bit(i);
+    for (let i = 0; i <= 6; i++) m[n - 1 - i][8] = bit(i);
+    for (let i = 7; i <= 14; i++) m[8][n - 15 + i] = bit(i);
+    m[n - 8][8] = 1;
+    return m; }
+  function penalty(m) {
+    const n = m.length; let p = 0;
+    for (let r = 0; r < n; r++) { let run = 1;
+      for (let c = 1; c < n; c++) { if (m[r][c] === m[r][c-1]) run++; else { if (run >= 5) p += 3 + (run - 5); run = 1; } }
+      if (run >= 5) p += 3 + (run - 5); }
+    for (let c = 0; c < n; c++) { let run = 1;
+      for (let r = 1; r < n; r++) { if (m[r][c] === m[r-1][c]) run++; else { if (run >= 5) p += 3 + (run - 5); run = 1; } }
+      if (run >= 5) p += 3 + (run - 5); }
+    for (let r = 0; r < n-1; r++) for (let c = 0; c < n-1; c++)
+      if (m[r][c] === m[r][c+1] && m[r][c] === m[r+1][c] && m[r][c] === m[r+1][c+1]) p += 3;
+    let dark = 0; for (const row of m) for (const v of row) dark += v;
+    p += Math.floor(Math.abs(dark * 100 / (n*n) - 50) / 5) * 10;
+    return p; }
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    const v = pickVersion(bytes.length);
+    const dataCw = makeBits(bytes, v);
+    const cw = interleave(dataCw, v);
+    const base = buildMatrix(v, cw);
+    const n = base.length;
+    const reserved = Array.from({length: n}, () => new Array(n).fill(false));
+    const probe = buildMatrix(v, new Array(cw.length).fill(0));
+    // 예약(기능 패턴) 판별: 데이터 배치 전 null이 아니던 칸
+    const fn = Array.from({length: n}, () => new Array(n).fill(false));
+    { const t = Array.from({ length: n }, () => new Array(n).fill(null));
+      const setT = (r,c,val)=>{ if(r>=0&&r<n&&c>=0&&c<n) t[r][c]=val; };
+      const fd=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++)setT(r0+r,c0+c,1);};
+      fd(0,0); fd(0,n-7); fd(n-7,0);
+      for(let i=0;i<n;i++){t[6][i]=1;t[i][6]=1;}
+      for(const r of ALIGN[v])for(const c of ALIGN[v]){
+        if((r<=8&&c<=8)||(r<=8&&c>=n-9)||(r>=n-9&&c<=8))continue;
+        for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)t[r+dr][c+dc]=1;}
+      for(let i=0;i<9;i++){t[8][i]=1;t[i][8]=1;}
+      for(let i=n-8;i<n;i++){t[8][i]=1;t[i][8]=1;}
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(t[r][c]===1)fn[r][c]=true; }
+    let best = null, bestP = Infinity;
+    for (let mk = 0; mk < 8; mk++) {
+      const masked = applyMask(base, mk, fn);
+      placeFormat(masked, mk);
+      const p = penalty(masked);
+      if (p < bestP) { bestP = p; best = masked; } }
+    return best; }
+  return { encode };
+})();
+
+
+// ===== 시드 랜덤 =====
+let _s = 1;
+function srand(seed) { _s = seed; }
+function rnd() { _s = (_s * 1103515245 + 12345) % 2147483648; return _s / 2147483648; }
+function ri(lo, hi) { return lo + Math.floor(rnd() * (hi - lo + 1)); }
+function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+function sample(lo, hi, n) { const all = []; for (let i = lo; i <= hi; i++) all.push(i); const out = []; while (out.length < n && all.length) out.push(all.splice(Math.floor(rnd() * all.length), 1)[0]); return out; }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a * b / gcd(a, b); }
+const M = "−";
+const F = (n, d) => `<span class="fr"><span class="n">${n}</span><span>${d}</span></span>`;
+const MX = (w, n, d) => `${w}<span class="fr"><span class="n">${n}</span><span>${d}</span></span>`;
+const g = fn => n => { const out = [], seen = new Set(); let guard = 0;
+  while (out.length < n && guard < 6000) { guard++; const it = fn(); const key = it.dec ? JSON.stringify(it.dec) + it.t : it.beads ? JSON.stringify(it.beads) : (it.bar || it.bars) ? JSON.stringify(it.bar || it.bars) + it.t : (it.t !== undefined && it.t !== "" ? it.t : JSON.stringify(it)); if (!seen.has(key)) { seen.add(key); out.push(it); } }
+  return out; };
+const SC = { 진단:"#7FB069", 미니테스트:"#E8A87C", K:"#F2A7BB", A:"#EF9A8D", B:"#F5BE8F", C:"#F2D478", D:"#A8D5A2", E:"#93C6E8", F:"#9BA9E8", G:"#C3AEE3", G8:"#C3AEE3", H:"#E8A8C8", I:"#A9B2BC" };
+
+// ===== 공용 출제 규칙 =====
+const R = {};
+// 수 위치 찾기: 트랙에 단서만 인쇄, 나머지 칸이 답 (range: 10/20)
+R.posfind = (range, clueLo, clueHi) => g(() => {
+  const clues = new Set(sample(1, range, ri(clueLo, clueHi)));
+  return { trackNums: range, clues, cut: range, t: [...clues].join(",") + "|" + rnd() };
+});
+R.trace = range => g(() => ({ trackNums: range, clues: "all", cut: range, t: "trace" + rnd() }));
+// 다음/이전 수
+R.np = (range, ks, dir) => g(() => {
+  const k = pick(ks), up = dir === "both" ? rnd() < .5 : dir === "next";
+  if (up) { const a = ri(1, range - k); return { t: k === 1 ? `${a}의 다음 수` : `${a}의 다음 수 ${k}`, a: a + k, cut: range }; }
+  const a = ri(1 + k, range); return { t: k === 1 ? `${a}의 이전 수` : `${a}의 이전 수 ${k}`, a: a - k, cut: range };
+});
+// 연속(체인): a에서 ±k 3번
+R.chain = (range, k, dir) => g(() => {
+  if (dir === "next") { const a = ri(1, range - 3 * k); return { t: `${a}에서 ${k}씩 앞으로: `, a: [a + k, a + 2 * k, a + 3 * k].join(", "), cut: range }; }
+  const a = ri(1 + 3 * k, range); return { t: `${a}에서 ${k}씩 뒤로: `, a: [a - k, a - 2 * k, a - 3 * k].join(", "), cut: range };
+});
+// 모으기/가르기
+R.moagar = mode => g(() => {
+  if (mode === "moa" || (mode === "mix" && rnd() < .5)) { const a = ri(1, 8), b = ri(1, 9 - a);
+    return { beads: { left: [a, b], right: [a + b], op: "모으기" }, t: `${a}와 ${b}를 모으면`, a: a + b, cut: 0 }; }
+  const a = ri(5, 9), b = ri(1, a - 2);
+  return { beads: { left: [a], right: [b, a - b], op: "가르기" }, t: `${a}은 ${b}와 몇?`, a: a - b, cut: 0 };
+});
+R.ten = mode => g(() => {
+  const k = ri(1, 9);
+  if (mode === "moa") return { beads: { left: [k, 10 - k], right: [10], op: "모으기" }, t: `${k}과 모아 10이 되는 수는?`, a: 10 - k, cut: 0 };
+  if (mode === "split") return { beads: { left: [10], right: [k, 10 - k], op: "가르기" }, t: `10은 ${k}와 몇?`, a: 10 - k, cut: 0 };
+  return { t: `${k} + □ = 10`, a: 10 - k, cut: 0 };
+});
+R.zero = () => g(() => { const x = ri(2, 9); const p = pick([[`0+${x}`, x], [`${x}${M}0`, x], [`${x}${M}${x}`, 0]]); return { t: p[0], a: p[1], cut: 0 }; });
+R.cmp = range => g(() => { let a = ri(1, range), b = ri(1, range); while (a === b) b = ri(1, range); return { t: `${a} ○ ${b}`, a: a > b ? ">" : "<", cut: 0 }; });
+// 진국3: 다음 수 k 연속 채우기 (1~50, 판 밖은 빈칸)
+R.chainK = (k, dir) => g(() => {
+  if (dir === "next") { const a = ri(1, 50 - 4 * k); return { t: `${a} 에서 ${k}씩 앞으로: `, a: [a + k, a + 2 * k, a + 3 * k, a + 4 * k].join(", "), cut: 0 }; }
+  const a = ri(1 + 4 * k, 50); return { t: `${a} 에서 ${k}씩 뒤로: `, a: [a - k, a - 2 * k, a - 3 * k, a - 4 * k].join(", "), cut: 0 };
+});
+// B: 덧뺄셈 (20 이내)
+R.addB = (bLo, bHi, carry) => g(() => { while (1) { const a = ri(2, 18), b = ri(bLo, bHi);
+  if (carry === false && (a % 10 + b >= 10 || a + b > 20)) continue;
+  if (carry === true && !(a <= 9 && b >= 2 && a + b >= 11 && a + b <= 18)) continue;
+  if (a + b > 20) continue; return { t: `${a}+${b}`, a: a + b, cut: 20 }; } });
+R.subB = (borrow) => g(() => { while (1) { const a = ri(3, 19), b = ri(1, 9);
+  if (borrow === false && (a % 10 < b || a - b < 1)) continue;
+  if (borrow === true && !(a >= 11 && a <= 18 && b >= 2 && a % 10 < b)) continue;
+  if (a - b < 0) continue; return { t: `${a}${M}${b}`, a: a - b, cut: a }; } });
+R.mixB = () => g(() => rnd() < .5 ? R.addB(1, 9, false)(1)[0] : R.subB(false)(1)[0]);
+R.ten10 = mode => g(() => { const k = ri(1, 9);
+  if (mode === "make") return { t: `${k}+${10 - k}`, a: 10, cut: 20 };
+  if (mode === "blank") return { t: `${k} + □ = 10`, a: 10 - k, cut: 0 };
+  return { t: `10${M}${k}`, a: 10 - k, cut: 10 }; });
+R.split10 = mode => g(() => {
+  if (mode === "add") { while (1) { const a = ri(6, 9), b = ri(2, 9); if (a + b >= 11 && a + b <= 18) { const c1 = 10 - a; return { t: `${a}+${b} = ${a}+${c1}+${b - c1} =`, a: a + b, cut: 20 }; } } }
+  while (1) { const a = ri(11, 18), b = ri(2, 9); if (a % 10 < b) { const c1 = a % 10; return { t: `${a}${M}${b} = ${a}${M}${c1}${M}${b - c1} =`, a: a - b, cut: a }; } } });
+R.three20 = () => g(() => { while (1) { const a = ri(2, 18), o1 = pick("+−"), b = ri(1, 9); const m1 = o1 === "+" ? a + b : a - b; if (m1 < 1 || m1 > 20) continue;
+  const o2 = pick("+−"), c = ri(1, 9); const r = o2 === "+" ? m1 + c : m1 - c; if (r >= 1 && r <= 20) return { t: `${a}${o1}${b}${o2}${c}`, a: r, cut: 20 }; } });
+R.inverse = () => g(() => { if (rnd() < .5) { const b = ri(2, 9), ans = ri(2, 9); return { t: `□ + ${b} = ${b + ans}`, a: ans, cut: 0 }; }
+  const c = ri(11, 19), ans = ri(2, 9); return { t: `${c} ${M} □ = ${c - ans}`, a: ans, cut: 0 }; });
+// B 심화: 네 수 연속 계산 (20 이내)
+R.four20 = () => g(() => { while (1) {
+  const a = ri(3, 15); let v = a; const ops = [], ns = [];
+  for (let i = 0; i < 3; i++) { const o = pick("+−"), n = ri(1, 7); const nv = o === "+" ? v + n : v - n; if (nv < 1 || nv > 20) { v = -99; break; } v = nv; ops.push(o); ns.push(n); }
+  if (v >= 1 && v <= 20) return { t: `${a}${ops[0]}${ns[0]}${ops[1]}${ns[1]}${ops[2]}${ns[2]}`, a: v, cut: 0 }; } });
+// B 심화: 등식 완성 (양쪽 균형) 8+5 = 7+□
+R.balance = () => g(() => { while (1) { const s = ri(11, 18); const a = ri(3, 9), b = s - a; if (b < 2 || b > 9) continue;
+  const c = ri(3, 9), d = s - c; if (d < 2 || d > 9 || c === a) continue;
+  return { t: `${a}+${b} = ${c}+□`, a: d, cut: 0 }; } });
+// B 심화: 역산 심화 (□가 앞, 두 연산)
+R.inverse2 = () => g(() => { while (1) { const x = ri(5, 15), b = ri(2, 6), c = ri(2, 6);
+  const r = x + b - c; if (r < 1 || r > 20) continue;
+  return { t: `□ + ${b} ${M} ${c} = ${r}`, a: x, cut: 0 }; } });
+// C: 두자리·세자리
+R.teen30 = mode => g(() => {
+  if (mode === "add") { while (1) { const a = ri(11, 19), b = ri(11, 19); if (a % 10 + b % 10 < 10 && a + b <= 30) return { t: `${a}+${b}`, a: a + b, cut: 0 }; } }
+  if (mode === "sub") { if (rnd() < .5) { while (1) { const a = ri(21, 29), b = ri(1, 9); if (a % 10 >= b) return { t: `${a}${M}${b}`, a: a - b, cut: a }; } } while (1) { const a = ri(21, 29), b = ri(11, 19); if (a % 10 >= b % 10) return { t: `${a}${M}${b}`, a: a - b, cut: a }; } }
+  if (rnd() < .5) { while (1) { const a = ri(13, 19), b = ri(2, 9); if (a % 10 + b >= 10 && a + b <= 30) return { t: `${a}+${b}`, a: a + b, cut: 0 }; } }
+  while (1) { const a = ri(21, 28), b = ri(2, 9); if (a % 10 < b) return { t: `${a}${M}${b}`, a: a - b, cut: a }; } });
+R.pm10 = limit => g(() => { if (rnd() < .5) { const a = ri(1, limit - 10); return { t: `${a}+10`, a: a + 10, cut: 0 }; } const a = ri(11, limit); return { t: `${a}${M}10`, a: a - 10, cut: 0 }; });
+R.two = (limit, mode) => g(() => {
+  if (mode === "addN" || (mode === "mixN" && rnd() < .5)) { while (1) { const a = ri(11, limit - 11), b = ri(11, limit - 11); if (a % 10 + b % 10 < 10 && a + b <= limit) return { t: `${a}+${b}`, a: a + b, cut: 0 }; } }
+  if (mode === "subN" || mode === "mixN") { while (1) { const a = ri(15, limit - 1), b = ri(11, a - 1); if (a % 10 >= b % 10 && a - b >= 1) return { t: `${a}${M}${b}`, a: a - b, cut: 0 }; } }
+  if (mode === "one") { if (rnd() < .5) { while (1) { const a = ri(15, 89), b = ri(2, 9); if (a % 10 + b >= 10 && a % 10 > 0 && a + b <= 100) return { t: `${a}+${b}`, a: a + b, cut: 0 }; } } while (1) { const a = ri(21, 99), b = ri(2, 9); if (a % 10 < b) return { t: `${a}${M}${b}`, a: a - b, cut: 0 }; } }
+  if (mode === "carry" || (mode === "mixC" && rnd() < .5)) { while (1) { const a = ri(15, 79), b = ri(14, 79); if (a % 10 + b % 10 >= 10 && a % 10 > 0 && b % 10 > 0 && a + b <= 100) return { t: `${a}+${b}`, a: a + b, cut: 0 }; } }
+  while (1) { const a = ri(31, 99), b = ri(14, a - 1); if (a % 10 < b % 10 && a - b >= 1) return { t: `${a}${M}${b}`, a: a - b, cut: 0 }; } });
+R.over100 = mode => g(() => { while (1) { const a = ri(55, 95), b = ri(28, 95); if (a + b > 100 && a + b <= 150 && a % 10 > 0 && b % 10 > 0) {
+  if (mode === "add") return { t: `${a}+${b}`, a: a + b, cut: 0 };
+  if (mode === "sub") return { t: `${a + b}${M}${b}`, a: a, cut: 0 };
+  return rnd() < .5 ? { t: `${a}+${b}`, a: a + b, cut: 0 } : { t: `${a + b}${M}${b}`, a: a, cut: 0 }; } } });
+R.three0 = (mode = "mix") => g(() => { const d3 = n => [n / 100 | 0, (n / 10 | 0) % 10, n % 10];
+  while (1) { const kind = pick(["h", "s", "f"]); let a, b;
+    if (kind === "h") { a = pick([100, 110, 120, 130, 140, 150]); b = pick([10, 20, 30, 40, 50]); }
+    else if (kind === "s") { a = ri(111, 489); b = rnd() < .5 ? ri(1, 8) : ri(1, 5) * 10; }
+    else { a = ri(111, 588); b = ri(111, 388); }
+    const doAdd = mode === "add" ? true : mode === "sub" ? false : rnd() < .5;
+    if (doAdd) { if (d3(a).every((x, i) => x + d3(b)[i] < 10) && a + b < 1000) return { t: `${a}+${b}`, a: a + b, cut: 0 }; }
+    else { if (a > b && d3(a).every((x, i) => x >= d3(b)[i])) return { t: `${a}${M}${b}`, a: a - b, cut: 0 }; } } });
+R.threeC = mode => g(() => {
+  if (mode === "add" || (mode === "mix" && rnd() < .5)) { while (1) { const a = ri(115, 789), b = ri(115, 789); if (a % 10 + b % 10 >= 10 && a % 10 > 0 && b % 10 > 0 && a + b < 1000) return { t: `${a}+${b}`, a: a + b, cut: 0 }; } }
+  while (1) { const a = ri(211, 989), b = ri(114, a - 10); if (a % 10 < b % 10 && b % 10 > 0 && a - b >= 10) return { t: `${a}${M}${b}`, a: a - b, cut: 0 }; } });
+R.three30 = () => g(() => { while (1) { const a = ri(11, 25), o1 = pick("+−"), b = ri(2, 9); const m1 = o1 === "+" ? a + b : a - b; if (m1 < 1 || m1 > 30) continue;
+  const o2 = pick("+−"), c = ri(2, 9); const r = o2 === "+" ? m1 + c : m1 - c; if (r >= 1 && r <= 30) return { t: `${a}${o1}${b}${o2}${c}`, a: r, cut: 0 }; } });
+// D: 곱셈
+R.seq = ks => g(() => { const k = pick(ks); const start = ri(1, Math.max(1, 100 - 5 * k) > k ? Math.floor((100 - 5 * k) / 1) : k); const s0 = ri(1, 100 - 5 * k);
+  return { t: `${k}씩 뛰기: ${s0}, ${s0 + k}, ${s0 + 2 * k}, `, a: [s0 + 3 * k, s0 + 4 * k, s0 + 5 * k].join(", "), cut: 0 }; });
+R.gugu = dans => g(() => { const a = pick(dans), b = ri(1, 9); return { t: `${a}×${b}`, a: a * b, cut: 0 }; });
+R.baemul = () => g(() => { const a = ri(2, 9), b = ri(2, 9); return rnd() < .5 ? { t: `${a}의 ${b}배`, a: a * b, cut: 0 } : { t: `${a}씩 ${b}번`, a: a * b, cut: 0 }; });
+R.mul2x1 = () => g(() => { while (1) { const a = ri(11, 33), b = ri(2, 4); if ((a % 10) * b < 10 && a * b <= 100 && a % 10 > 0) { const tens = (a / 10 | 0) * 10; return { t: `${a}×${b} = ${tens}×${b} + ${a % 10}×${b} =`, a: a * b, cut: 0 }; } } });
+R.mul2x2 = () => g(() => { while (1) { const a = ri(11, 45), b = ri(11, 29); if (a * b < 1000) { const tens = (b / 10 | 0) * 10; return { t: `${a}×${b} = ${a}×${tens} + ${a}×${b % 10} =`, a: a * b, cut: 0 }; } } });
+R.mul3x1 = () => g(() => { while (1) { const a = ri(111, 499), b = ri(2, 4); if (a * b < 1000) return { t: `${a}×${b}`, a: a * b, cut: 0 }; } });
+R.mul3x2 = () => g(() => { while (1) { const a = ri(111, 411), b = ri(11, 24); if (a * b < 10000) return { t: `${a}×${b}`, a: a * b, cut: 0 }; } });
+// E: 나눗셈
+R.div = dans => g(() => { const b = pick(dans), q = ri(2, 9); return { t: `${b * q}÷${b}`, a: q, cut: 0 }; });
+R.divTrack = dans => g(() => { const b = pick(dans), q = ri(2, Math.min(9, Math.floor(20 / b))); const a = b * q; return { t: `${a}÷${b}`, a: q, cut: a }; });
+R.share = () => g(() => { while (1) { const b = ri(2, 6), q = ri(2, 6); const a = b * q; if (a <= 24)
+  return { share: { a, b, q }, t: `${a}개를 ${b}명에게 똑같이 나누면?`, a: `${q}개`, cut: 0 }; } });
+R.divR = (maxA, track) => g(() => { const cap = maxA || 80;
+  while (1) { const b = ri(2, 8), q = ri(2, 9), r = ri(1, b - 1); const a = b * q + r;
+    if (a <= cap) return { t: `${a}÷${b}`, a: `${q}…${r}`, q, r, twobox: true, cut: track ? a : 0 }; } });
+R.divChk = () => g(() => { while (1) { const b = ri(2, 8), q = ri(2, 19); const a = b * q; if (a <= 100)
+  return { chk: { a, b, q }, t: `${a}÷${b}`, a: q, cut: 0 }; } });
+R.rel = () => g(() => { const a = ri(2, 9), b = ri(2, 9); return { t: `${a}×${b}=${a * b} → ${a * b}÷${a}`, a: b, cut: 0 }; });
+R.divBig = mode => g(() => {
+  if (mode === "tens") { if (rnd() < .5) { while (1) { const b = ri(2, 9), q = ri(1, 9); if (b * q < 10) return { t: `${b * q * 10}÷${b}`, a: q * 10, cut: 0 }; } } while (1) { const b = ri(2, 9), q = ri(1, 9); if (b * q < 10) return { t: `${b * q * 100}÷${b}`, a: q * 100, cut: 0 }; } }
+  if (mode === "3x1") { while (1) { const b = ri(2, 9), q = ri(101, 499); const a = b * q; if (a < 1000) return { t: `${a}÷${b}`, a: q, cut: 0 }; } }
+  if (mode === "2digA") { while (1) { const b = ri(11, 20), q = ri(2, 5); const a = b * q; if (a < 100) return { t: `${a}÷${b}`, a: q, cut: 0 }; } } // ÷두자리 쉬움 (몫 작게, 100 미만)
+  if (mode === "tens2") { while (1) { const b = pick([10,20,30,40]), q = ri(2,8); const a=b*q; if(a<=320) return { t: `${a}÷${b}`, a: q, cut: 0 }; } } // 몇십으로 나누기
+  while (1) { const b = ri(11, 36), q = ri(2, 9); const a = b * q; if (a < 200) return { t: `${a}÷${b}`, a: q, cut: 0 }; } });
+// 두 자리÷한 자리 (몫 두 자리, 나머지 있음) — 중간 난이도
+R.div2rem = () => g(() => { while (1) { const b = ri(2, 6), q = ri(11, 19), r = ri(1, b - 1); const a = b * q + r; if (a <= 99) return { t: `${a}÷${b}`, a: `${q}…${r}`, q, r, twobox: true, cut: 0 }; } });
+// 세 자리÷한 자리 (나머지 있음)
+R.div3rem = () => g(() => { while (1) { const b = ri(3, 8), q = ri(101, 329), r = ri(1, b - 1); const a = b * q + r; if (a < 1000) return { t: `${a}÷${b}`, a: `${q}…${r}`, q, r, twobox: true, cut: 0 }; } });
+// F
+R.mulFull = ks => { let i = 0; return n => ks.slice(0, n).map(k => {
+  const m = []; for (let v = k; v <= 100; v += k) m.push(v);
+  return { mul: { k, list: m, given: 2 }, t: `${k}의 배수`, a: m.slice(2).join(", "), cut: 0 };
+}); };
+R.lcmR = () => g(() => { while (1) { const a = ri(2, 9), b = ri(2, 10); if (a !== b && lcm(a, b) <= 60) return { t: `(${a}, ${b})의 최소공배수`, a: lcm(a, b), cut: 0 }; } });
+R.divList = () => g(() => { const n = pick([8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 27, 28, 30, 32, 36]); const d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(i);
+  return { t: `${n}의 약수 (모두 ${d.length}개)`, a: d.join(", "), cut: 0 }; });
+R.gcdR = () => g(() => { while (1) { const g0 = ri(2, 8), x = ri(2, 6), y = ri(2, 6); if (x !== y && gcd(x, y) === 1 && g0 * Math.max(x, y) <= 60) return { t: `(${g0 * x}, ${g0 * y})의 최대공약수`, a: g0, cut: 0 }; } });
+R.mixCalc = paren => g(() => {
+  const mk = (pre, first, post, ans) => ({ order: { pre, first, post }, t: pre + first + post, a: ans, cut: 0 });
+  if (!paren) { while (1) { const a = ri(2, 9), b = ri(2, 9), c = ri(2, 50), plus = rnd() < .5;
+    if (rnd() < .5) { const r = plus ? c + a * b : c - a * b; if (r >= 0 && r <= 100) return mk(`${c}${plus ? "+" : M}`, `${a}×${b}`, "", r); }
+    else { if (c % a === 0 && c / a <= 20) { const r = plus ? c / a + b : c / a - b; if (r >= 0 && r <= 100) return mk("", `${c}÷${a}`, `${plus ? "+" : M}${b}`, r); } } } }
+  while (1) { const a = ri(2, 15), b = ri(2, 15), k = ri(2, 9), plus = rnd() < .5; const inner = plus ? a + b : a - b; if (inner < 1) continue;
+    if (rnd() < .5) { const r = inner * k; if (r <= 100) return mk("", `(${a}${plus ? "+" : M}${b})`, `×${k}`, r); }
+    else { const prod = inner * k; if (prod <= 100) return mk(`${prod}÷`, `(${a}${plus ? "+" : M}${b})`, "", k); } } });
+R.rangeCnt = () => g(() => { const lo = ri(5, 40), span = ri(4, 8), hi = lo + span, li = rnd() < .5, hin = rnd() < .5;
+  const a = (hin ? hi : hi - 1) - (li ? lo : lo + 1) + 1; if (a < 1) return { t: `10 이상 15 이하인 자연수의 개수`, a: 6, cut: 0 };
+  return { t: `${lo} ${li ? "이상" : "초과"} ${hi} ${hin ? "이하" : "미만"}인 자연수의 개수`, a, cut: 0 }; });
+R.round = () => g(() => { const n = ri(101, 989), p = pick([10, 100]), mode = pick(["올림", "버림", "반올림"]);
+  const a = mode === "올림" ? Math.ceil(n / p) * p : mode === "버림" ? Math.floor(n / p) * p : Math.round(n / p) * p;
+  return { t: `${n}을 ${p === 10 ? "십" : "백"}의 자리까지 ${mode}하면`, a, cut: 0 }; });
+// G: 분수
+R.fracRead = mode => g(() => { const d = ri(2, 8), k = ri(1, d - 1);
+  if (mode === "write") return { bar: { d, k, fill: false }, t: `${F(k, d)} 만큼 색칠하세요`, a: `${k}칸`, cut: 0 };
+  return { bar: { d, k, fill: true }, t: "", a: `${k}/${d}`, cut: 0 }; });
+R.fracCmp = mode => g(() => {
+  if (mode === "unit") { let a = ri(2, 9), b = ri(2, 9); while (a === b) b = ri(2, 9); return { bars: [{ d: a, k: 1, fill: true }, { d: b, k: 1, fill: true }], t: `${F(1, a)} ○ ${F(1, b)}`, a: a < b ? ">" : "<", cut: 0 }; }
+  if (mode === "same") { const d = ri(3, 9); let a = ri(1, d - 1), b = ri(1, d - 1); while (a === b) b = ri(1, d - 1); return { bars: [{ d, k: a, fill: true }, { d, k: b, fill: true }], t: `${F(a, d)} ○ ${F(b, d)}`, a: a > b ? ">" : "<", cut: 0 }; }
+  while (1) { const d1 = ri(2, 6), d2 = ri(2, 8); if (d1 === d2) continue; const n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1);
+    if (n1 * d2 === n2 * d1) continue; return { t: `${F(n1, d1)} ○ ${F(n2, d2)}`, a: n1 * d2 > n2 * d1 ? ">" : "<", cut: 0 }; } });
+R.fracSame = (mode, withBar) => g(() => { const d = ri(4, 10);
+  if (mode === "add" || (mode === "mix" && rnd() < .5)) { while (1) { const a = ri(1, d - 2), b = ri(1, d - 1 - a); if (a + b < d) {
+    const it = { t: `${F(a, d)} + ${F(b, d)}`, a: `${a + b}/${d}`, cut: 0 };
+    if (withBar) it.bars = [{ d, k: a, fill: true }, { d, k: b, fill: true }];
+    return it; } } }
+  const a = ri(2, d - 1), b = ri(1, a - 1);
+  const it = { t: `${F(a, d)} ${M} ${F(b, d)}`, a: `${a - b}/${d}`, cut: 0 };
+  if (withBar) it.bars = [{ d, k: a, fill: true }, { d, k: b, fill: true }];
+  return it; });
+R.fracKind = () => g(() => { const d = ri(2, 7); const kind = pick(["진", "가", "대"]);
+  if (kind === "진") { const n = ri(1, d - 1); return { t: `${F(n, d)} 은?`, a: "진분수", cut: 0 }; }
+  if (kind === "가") { const n = ri(d, d * 2); return { t: `${F(n, d)} 은?`, a: "가분수", cut: 0 }; }
+  const w = ri(1, 3), n = ri(1, d - 1); return { t: `${MX(w, n, d)} 은?`, a: "대분수", cut: 0 }; });
+R.imp2mix = dir => g(() => { const d = ri(2, 6), w = ri(1, 2), r = ri(1, d - 1); const num = w * d + r;
+  const bars = []; for (let i = 0; i < w; i++) bars.push({ d, k: d, fill: true }); bars.push({ d, k: r, fill: true });
+  return dir === "toMix" ? { bars, t: `${F(num, d)} → 대분수로`, a: `${w}과 ${r}/${d}`, cut: 0 }
+                         : { bars, t: `${MX(w, r, d)} → 가분수로`, a: `${num}/${d}`, cut: 0 }; });
+R.overOne = () => g(() => { while (1) { const d = ri(3, 8), a = ri(1, d - 1), b = ri(d - a, d - 1); if (b < 1 || b >= d) continue; const s = a + b; if (s <= d) continue;
+  return { t: `${F(a, d)} + ${F(b, d)}`, a: `1과 ${s - d}/${d}`, cut: 0 }; } });
+R.mixPM = () => g(() => { const d = ri(3, 8);
+  if (rnd() < .5) { while (1) { const w1 = ri(1, 3), w2 = ri(1, 3), n1 = ri(1, d - 1), n2 = ri(d - n1, d - 1); if (n2 < 1 || n2 >= d) continue;
+    const s = n1 + n2, w = w1 + w2 + (s >= d ? 1 : 0), r = s >= d ? s - d : s; if (w > 9) continue;
+    return { t: `${MX(w1, n1, d)} + ${MX(w2, n2, d)}`, a: r === 0 ? `${w}` : `${w}과 ${r}/${d}`, cut: 0 }; } }
+  while (1) { const w1 = ri(2, 5), w2 = ri(1, w1 - 1), n1 = ri(1, d - 2), n2 = ri(n1 + 1, d - 1);
+    const w = w1 - w2 - 1, r = n1 + d - n2; if (w < 0) continue;
+    return { t: `${MX(w1, n1, d)} ${M} ${MX(w2, n2, d)}`, a: w === 0 ? `${r}/${d}` : `${w}과 ${r}/${d}`, cut: 0 }; } });
+R.wholeMinus = () => g(() => { const W = ri(1, 5), d = ri(2, 8), n = ri(1, d - 1);
+  return { t: `${W} ${M} ${F(n, d)}`, a: W === 1 ? `${d - n}/${d}` : `${W - 1}과 ${d - n}/${d}`, cut: 0 }; });
+R.eqFrac = () => g(() => { while (1) { const d = ri(2, 6), n = ri(1, d - 1), k = ri(2, 3); if (gcd(n, d) === 1 && d * k <= 12)
+  return { bars: [{ d, k: n, fill: true }, { d: d * k, k: n * k, fill: true }], t: `${F(n, d)} = ${F("□", d * k)}`, a: n * k, cut: 0 }; } });
+R.reduce = () => g(() => { while (1) { const g0 = ri(2, 3), x = ri(1, 4), y = ri(x + 1, 6); if (gcd(x, y) === 1 && g0 * y <= 12)
+  return { bars: [{ d: g0 * y, k: g0 * x, fill: true }, { d: y, k: x, fill: true }], t: `${F(g0 * x, g0 * y)} 을 약분하면`, a: `${x}/${y}`, cut: 0 }; } });
+R.commonD = () => g(() => { while (1) { const a = ri(2, 6), b = ri(2, 8); if (a !== b && lcm(a, b) <= 24) return { t: `분모 ${a}와 ${b} → 공통분모는?`, a: lcm(a, b), cut: 0 }; } });
+R.fracDiff = mode => g(() => { while (1) { const d1 = ri(2, 5), d2 = ri(2, 6); if (d1 === d2) continue; const D = lcm(d1, d2); if (D > 20) continue;
+  const n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1); const A = n1 * D / d1, B2 = n2 * D / d2;
+  if (mode === "add" || (mode === "mix" && rnd() < .5)) { if (A + B2 < D) return { bars: [{ d: d1, k: n1, fill: true }, { d: d2, k: n2, fill: true }], t: `${F(n1, d1)} + ${F(n2, d2)}`, a: `${A + B2}/${D}`, cut: 0 }; }
+  else { if (A > B2) return { bars: [{ d: d1, k: n1, fill: true }, { d: d2, k: n2, fill: true }], t: `${F(n1, d1)} ${M} ${F(n2, d2)}`, a: `${A - B2}/${D}`, cut: 0 }; } } });
+R.fracMul = mode => g(() => {
+  if (mode === "nat" || (mode === "mix" && rnd() < .5)) { while (1) { const n = ri(1, 3), d = ri(4, 9), k = ri(2, 3); if (n * k < d) return { bars: [{ d, k: n, fill: true }], t: `${F(n, d)} × ${k}`, a: `${n * k}/${d}`, cut: 0 }; } }
+  const d1 = ri(2, 5), d2 = ri(2, 5), n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1); return { bars: [{ d: d1, k: n1, fill: true }, { d: d2, k: n2, fill: true }], t: `${F(n1, d1)} × ${F(n2, d2)}`, a: `${n1 * n2}/${d1 * d2}`, cut: 0 }; });
+R.mixMul = () => g(() => { while (1) { const d = ri(2, 5), w = ri(1, 2), n = ri(1, d - 1), k = ri(2, 3); const num = (w * d + n) * k;
+  if (num % d === 0) return { t: `${MX(w, n, d)} × ${k}`, a: `${num / d}`, cut: 0 };
+  return { t: `${MX(w, n, d)} × ${k}`, a: `${Math.floor(num / d)}과 ${num % d}/${d}`, cut: 0 }; } });
+R.fracDiv = mode => g(() => {
+  if (mode === "unit") { while (1) { const a = ri(1, 7), n = ri(2, 8); if (a * n <= 60) return { t: `${a} ÷ ${F(1, n)}`, a: a * n, cut: 0 }; } }
+  if (mode === "nat") { while (1) { const d = ri(4, 10), k = ri(2, 4), m = ri(1, 3); const n = k * m; if (n < d) return { bars: [{ d, k: n, fill: true }], t: `${F(n, d)} ÷ ${k}`, a: `${m}/${d}`, cut: 0 }; } }
+  while (1) { const d = ri(4, 10), n2 = ri(1, 3), q = ri(2, 4); const n1 = n2 * q; if (n1 < d) return { bars: [{ d, k: n1, fill: true }, { d, k: n2, fill: true }], t: `${F(n1, d)} ÷ ${F(n2, d)}`, a: q, cut: 0 }; } });
+// H: 소수
+R.decRead = mode => g(() => { const k = ri(1, 10);
+  return mode === "read" ? { dec: { units: 1, fill: k }, t: `색칠한 만큼은 얼마?`, a: (k / 10).toFixed(1), cut: 0 }
+                         : { dec: { units: 1, fill: k, blank: true }, t: `${(k / 10).toFixed(1)} 만큼 색칠하세요`, a: `${k}칸`, cut: 0 }; });
+R.decCmp = () => g(() => { while (1) { const a = ri(1, 299), b = ri(1, 299); if (a === b) continue;
+  const fa = rnd() < .5 && a % 10 === 0 ? (a / 100).toFixed(1) : (a / 100).toFixed(2);
+  const fb = rnd() < .5 && b % 10 === 0 ? (b / 100).toFixed(1) : (b / 100).toFixed(2);
+  if (fa === fb) continue; return { t: `${fa} ○ ${fb}`, a: a > b ? ">" : "<", cut: 0 }; } });
+R.decPM = maxT => g(() => { const f1 = v => (v / 10).toFixed(1), U = maxT > 10 ? 2 : 1;
+  if (rnd() < .5) { while (1) { const a = ri(1, maxT - 1), b = ri(1, 9); if (a + b <= maxT)
+    return { dec: { units: U, fill: 0, blank: true }, t: `${f1(a)}+${f1(b)}`, a: f1(a + b), cut: 0 }; } }
+  const a = ri(3, maxT), b = ri(1, a - 1);
+  return { dec: { units: U, fill: 0, blank: true }, t: `${f1(a)}${M}${f1(b)}`, a: f1(a - b), cut: 0 }; });
+R.decMulNat = () => g(() => { const f1 = v => (v / 10).toFixed(1);
+  if (rnd() < .5) { while (1) { const a = ri(2, 7), k = ri(2, 3); if (a * k <= 20) return { t: `${f1(a)}×${k}`, a: f1(a * k), cut: 0 }; } }
+  while (1) { const k = ri(2, 4), q = ri(1, 5); const a = k * q; if (a <= 20) return { t: `${f1(a)}÷${k}`, a: f1(q), cut: 0 }; } });
+R.frac2dec = () => g(() => { const p = pick([[1, 2, "0.5"], [1, 5, "0.2"], [2, 5, "0.4"], [3, 5, "0.6"], [4, 5, "0.8"], [1, 10, "0.1"], [3, 10, "0.3"], [7, 10, "0.7"], [9, 10, "0.9"]]);
+  return { t: `${F(p[0], p[1])} → 소수로`, a: p[2], cut: 0 }; });
+R.dec2 = () => g(() => { const f2 = v => (v / 100).toFixed(2);
+  if (rnd() < .5) { const a = ri(11, 149), b = ri(11, Math.min(99, 199 - a)); return { t: `${f2(a)}+${f2(b)}`, a: f2(a + b), cut: 0 }; }
+  const a = ri(31, 199), b = ri(11, a - 1); return { t: `${f2(a)}${M}${f2(b)}`, a: f2(a - b), cut: 0 }; });
+R.decMul = () => g(() => { while (1) { const a = ri(2, 15), b = ri(2, 9); const p = a * b; if (p <= 200) return { t: `${(a / 10).toFixed(1)}×${(b / 10).toFixed(1)}`, a: String(Math.round(p) / 100), cut: 0 }; } });
+R.decDiv = () => g(() => { while (1) { const b = ri(2, 9), q = ri(2, 9); const a = b * q; if (a <= 99) return { t: `${(a / 10).toFixed(1)}÷${(b / 10).toFixed(1)}`, a: q, cut: 0 }; } });
+// I: 정수
+R.prime = () => g(() => { const n = ri(2, 50); let p = n > 1; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; }
+  return { t: `${n} 은? (소수 / 합성수)`, a: p ? "소수" : "합성수", cut: 0 }; });
+R.pow = () => g(() => { if (rnd() < .5) { const a = pick([2, 3, 5]), k = a === 2 ? ri(2, 4) : 2; return { t: Array(k).fill(a).join("×") + " = ", a: Math.pow(a, k), cut: 0 }; }
+  const p = pick([[12, "2×2×3"], [18, "2×3×3"], [20, "2×2×5"], [28, "2×2×7"], [45, "3×3×5"], [50, "2×5×5"], [30, "2×3×5"], [42, "2×3×7"]]);
+  return { t: `${p[0]} → 소인수분해`, a: p[1], cut: 0 }; });
+R.absCmp = mode => g(() => {
+  if (mode === "abs") { const a = ri(1, 10) * (rnd() < .5 ? -1 : 1); return { t: `|${a < 0 ? "−" + (-a) : a}|`, a: Math.abs(a), cut: 0 }; }
+  let a = ri(-9, 9), b = ri(-9, 9); while (a === b) b = ri(-9, 9); const s = n => n < 0 ? "−" + (-n) : "" + n; return { t: `${s(a)} ○ ${s(b)}`, a: a > b ? ">" : "<", cut: 0 }; });
+R.intPM = mode => g(() => { const w = n => n < 0 ? `(−${-n})` : `${n}`;
+  while (1) { const a = ri(-9, 9), b = ri(-9, 9); if (a === 0 || b === 0) continue;
+    const op = mode === "add" ? "+" : mode === "sub" ? M : pick(["+", M]);
+    const r = op === "+" ? a + b : a - b; if (Math.abs(r) > 10) continue;
+    return { numline: { from: a, to: r }, t: `${w(a)} ${op} ${w(b)}`, a: r < 0 ? `−${-r}` : `${r}`, cut: 0 }; } });
+R.intMD = mode => g(() => { const sgn = () => rnd() < .5 ? -1 : 1, w = n => n < 0 ? `(−${-n})` : `${n}`;
+  if (mode === "mul" || (mode === "mix" && rnd() < .5)) { while (1) { const a = ri(2, 9) * sgn(), b = ri(2, 9) * sgn(); const r = a * b; if (Math.abs(r) <= 50) return { t: `${w(a)} × ${w(b)}`, a: r < 0 ? `−${-r}` : `${r}`, cut: 0 }; } }
+  while (1) { const b = ri(2, 9) * sgn(), q = ri(2, 9) * sgn(); const a = b * q; if (Math.abs(a) <= 60) return { t: `${w(a)} ÷ ${w(b)}`, a: q < 0 ? `−${-q}` : `${q}`, cut: 0 }; } });
+R.intMix = () => g(() => { const sgn = () => rnd() < .5 ? -1 : 1, w = n => n < 0 ? `(−${-n})` : `${n}`;
+  while (1) { const a = ri(2, 6) * sgn(), b = ri(2, 6) * sgn(), c = ri(1, 9) * sgn(); const r = c + a * b;
+    if (Math.abs(r) <= 40) return { order: { pre: `${w(c)} + `, first: `${w(a)} × ${w(b)}`, post: "" }, t: `${w(c)} + ${w(a)} × ${w(b)}`, a: r < 0 ? `−${-r}` : `${r}`, cut: 0 }; } });
+// 뛴수로 이동 계산 (1~50, 원본 A교재)
+R.jump50 = mode => g(() => {
+  const k = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15]);
+  if (mode === "add" || (mode === "mix" && rnd() < .5)) {
+    const a = ri(1, 50 - k); return { t: `${a} 에서 ${k} 뛴수`, a: a + k, cut: 0 };
+  }
+  const a = ri(1 + k, 50); return { t: `${a} 에서 ${k} 되돌아`, a: a - k, cut: 0 };
+});
+// 50판 빈칸 채우기
+R.grid50 = () => n => { const blanks = new Set(sample(1, 50, 12)); return [{ grid: 50, blanks }]; };
+// 출발·뛴수 색칠 50판 (원본 A교재 핵심)
+const CB_COLORS = ["#F28B82", "#5C9DED", "#F6C244"]; // 빨강·파랑·노랑 계열
+R.colorboard = () => n => {
+  const tasks = [];
+  const used = new Set();
+  for (let i = 0; i < 3; i++) {
+    let start, k, guard = 0;
+    do { start = ri(1, 12); k = pick([2, 3, 4, 5, 6, 8]); guard++; } while (used.has(start + "_" + k) && guard < 40);
+    used.add(start + "_" + k);
+    const marks = [];
+    for (let v = start; v <= 50; v += k) marks.push(v);
+    tasks.push({ start, k, marks, color: CB_COLORS[i] });
+  }
+  return [{ colorboard: true, tasks }];
+};
+// 비와 비율 (초6)
+R.ratio = mode => g(() => {
+  if (mode === "read") { const a = ri(2, 9), b = ri(2, 9);
+    return { bars: [{ d: a + b, k: a, fill: true }], t: `빨강 ${a}개, 파랑 ${b}개일 때 빨강 : 파랑`, a: `${a} : ${b}`, cut: 0 }; }
+  if (mode === "rate") { while (1) { const d = pick([2,4,5,10,20,25,50]), n = ri(1, d - 1);
+    if ((n * 100) % d === 0) return { bars: [{ d, k: n, fill: true }], t: `${n} : ${d} 의 비율을 분수로`, a: `${n}/${d}`, cut: 0 }; } }
+  if (mode === "percent") { const p = pick([10,20,25,30,40,50,60,75,80]);
+    return { t: `비율 ${p/100} 을 백분율로`, a: `${p}%`, cut: 0 }; }
+  if (mode === "pcalc") { const p = pick([10,20,25,50]), base = pick([40,60,80,120,200,400]);
+    return { t: `${base}의 ${p}%`, a: base * p / 100, cut: 0 }; }
+  // 비례식
+  const k = ri(2, 6), a = ri(2, 8), b = ri(2, 8);
+  return { t: `${a} : ${b} = ${a * k} : □`, a: b * k, cut: 0 };
+});
+// 부등식 (중1)
+R.ineq = () => g(() => { const a = ri(2, 6), x = ri(2, 9), b = ri(1, 12), plus = rnd() < .5;
+  const c = plus ? a * x + b : a * x - b;
+  if (c <= 0) return { t: `2x + 3 > 9`, a: `x > 3`, cut: 0 };
+  const sign = pick([">", "<"]);
+  return { t: `${a}x ${plus ? "+" : M} ${b} ${sign} ${c}`, a: `x ${sign} ${x}`, cut: 0 };
+});
+// 비례배분 (초6)
+R.propshare = () => g(() => { const a = ri(1, 5), b = ri(1, 5), unit = ri(3, 12); const total = (a + b) * unit;
+  return { bars: [{ d: a + b, k: a, fill: true }], t: `${eulNum(total)} ${a} : ${b} 로 나누면 (앞쪽 몫)`, a: a * unit, cut: 0 };
+});
+// J단계 — 중등 문자와 식·일차방정식
+R.letter = mode => g(() => {
+  if (mode === "sub") { const a = ri(2, 9), b = ri(1, 9), x = ri(2, 9);
+    return { t: `x = ${x} 일 때, ${a}x ${rnd() < .5 ? "+" : M} ${b} 의 값`, a: 0, cut: 0, calc: [a, b, x] }; }
+  if (mode === "simple") { const a = ri(2, 6), b = ri(2, 6), c = ri(1, 9);
+    return { t: `${a}x + ${b}x ${M} ${c}x`, a: `${a + b - c}x`, cut: 0 }; }
+  const a = ri(2, 5), b = ri(2, 9), x = ri(2, 9);
+  return { t: `${a}(x + ${b}) 를 전개하면`, a: `${a}x + ${a * b}`, cut: 0 };
+});
+R.letterVal = () => g(() => { const a = ri(2, 9), b = ri(1, 9), x = ri(2, 9), plus = rnd() < .5;
+  const v = plus ? a * x + b : a * x - b;
+  return { t: `x = ${x} 일 때, ${a}x ${plus ? "+" : M} ${b}`, a: v, cut: 0 };
+});
+R.equation = mode => g(() => {
+  if (mode === "simple") { const a = ri(2, 9), x = ri(2, 9), b = ri(1, 20);
+    return { t: `x ${rnd() < .5 ? "+" : M} ${a} = ${rnd() < .5 ? x + a : x}`, a: "?", cut: 0 }; }
+  while (1) { const a = ri(2, 6), x = ri(2, 9), b = ri(1, 15), plus = rnd() < .5;
+    const c = plus ? a * x + b : a * x - b;
+    if (c <= 0) continue;
+    return { t: `${a}x ${plus ? "+" : M} ${b} = ${c}`, a: `x = ${x}`, cut: 0 };
+  }
+});
+R.eqSimple = () => g(() => { const x = ri(2, 15), a = ri(1, 12), plus = rnd() < .5;
+  return { t: plus ? `x + ${a} = ${x + a}` : `x ${M} ${a} = ${x - a}`, a: `x = ${x}`, cut: 0 };
+});
+// ===== M단계 (중3): 제곱근·이차식 =====
+const SQ = n => { const r = Math.sqrt(n); return Number.isInteger(r) ? r : null; };
+R.sqrtEval = () => g(() => { const kind=pick(["perfect","simplify"]);
+  if(kind==="perfect"){ const n=pick([4,9,16,25,36,49,64,81,100,121,144]); return { t: `√${n}`, a: `${Math.sqrt(n)}`, cut: 0 }; }
+  // √(a²·b) = a√b
+  const a=pick([2,3,4,5]), b=pick([2,3,5,6,7]); const inside=a*a*b;
+  return { t: `√${inside} 을 간단히`, a: `${a}√${b}`, cut: 0 };
+});
+R.sqrtMulDiv = mode => g(() => { const a=pick([2,3,5,6,7]), b=pick([2,3,5]);
+  if(mode==="mul"){ const p=a*b; const s=SQ(p); return { t: `√${a} × √${b}`, a: s?`${s}`:`√${p}`, cut: 0 }; }
+  const p=a*b*b; return { t: `√${p} ÷ √${b}`, a: `√${a*b}`, cut: 0 };
+});
+R.sqrtAdd = () => g(() => { const b=pick([2,3,5,6,7]), c1=ri(2,5), c2=ri(1,c1-1), plus=rnd()<.5;
+  const r=plus?c1+c2:c1-c2;
+  return { t: `${c1}√${b} ${plus?"+":M} ${c2}√${b}`, a: r===1?`√${b}`:`${r}√${b}`, cut: 0 };
+});
+R.rationalize = () => g(() => { const a=ri(1,6), b=pick([2,3,5,6,7]);
+  return { t: `<sup>${a}</sup>⁄<sub>√${b}</sub> 의 분모를 유리화`, a: `${a===1?"":a}√${b}/${b}`, cut: 0 };
+});
+R.factorCommon = () => g(() => { let c,a,b; do{c=ri(2,6);a=ri(2,6);b=ri(1,8);}while(gcd(a,b)!==1); const sign=rnd()<.5;
+  return { t: `${c*a}x<sup>2</sup> ${sign?"+":M} ${c*b}x`, a: `${c}x(${a}x ${sign?"+":M} ${b})`, cut: 0 };
+});
+R.factorFormula = () => g(() => { const kind=pick(["sq","diff","trinom"]);
+  if(kind==="sq"){ const a=ri(1,6); return { t: `x<sup>2</sup> + ${2*a}x + ${a*a}`, a: `(x + ${a})<sup>2</sup>`, cut: 0 }; }
+  if(kind==="diff"){ const a=ri(1,9); return { t: `x<sup>2</sup> ${M} ${a*a}`, a: `(x + ${a})(x ${M} ${a})`, cut: 0 }; }
+  const p=ri(1,5),q=ri(1,5); return { t: `x<sup>2</sup> + ${p+q}x + ${p*q}`, a: `(x + ${p})(x + ${q})`, cut: 0 };
+});
+R.quadFactor = () => g(() => { const p=ri(1,6),q=ri(1,6);
+  const b=p+q, c=p*q;
+  return { t: `x<sup>2</sup> + ${b}x + ${c} = 0`, a: p===q?`x = ${M}${p}`:`x = ${M}${p} 또는 ${M}${q}`, cut: 0 };
+});
+R.quadFormula = () => g(() => { // 근의공식 (정수/간단한 무리수 해)
+  const p=ri(1,5),q=ri(1,5); const b=p+q,c=p*q;
+  return { t: `x<sup>2</sup> ${M} ${b}x + ${c} = 0`, a: p===q?`x = ${p}`:`x = ${p} 또는 ${q}`, cut: 0 };
+});
+// ===== L단계 (중2): 순환소수·식 계산 =====
+// ===== L단계 (중2): 순환소수·식 계산 =====
+R.repeatDec = () => g(() => { // 순환소수 → 분수
+  const p = pick([[3,"0.\u02d93\u02d9","1/3"],[6,"0.\u02d96\u02d9","2/3"],[1,"0.\u02d90\u02d91\u02d9","1/99"],[12,"0.\u02d91\u02d92\u02d9","4/33"],[9,"0.\u02d90\u02d99\u02d9","1/11"],[27,"0.\u02d92\u02d97\u02d9","3/11"],[5,"0.\u02d95\u02d9","5/9"],[8,"0.\u02d98\u02d9","8/9"]]);
+  return { t: `${p[1]} 을 분수로`, a: p[2], cut: 0 };
+});
+R.expLaw = mode => g(() => { const a=pick([2,3,5,"x","a"]), m=ri(2,5), n=ri(2,5);
+  if(mode==="mul") return { t: `${a}<sup>${m}</sup> × ${a}<sup>${n}</sup>`, a: `${a}<sup>${m+n}</sup>`, cut: 0 };
+  if(mode==="div"){ const big=Math.max(m,n)+1, small=Math.min(m,n); return { t: `${a}<sup>${big}</sup> ÷ ${a}<sup>${small}</sup>`, a: `${a}<sup>${big-small}</sup>`, cut: 0 }; }
+  return { t: `(${a}<sup>${m}</sup>)<sup>${n}</sup>`, a: `${a}<sup>${m*n}</sup>`, cut: 0 };
+});
+R.monoCalc = mode => g(() => { const c1=ri(2,6),c2=ri(2,6),m=ri(1,3),n=ri(1,3);
+  if(mode==="mul") return { t: `${c1}x<sup>${m}</sup> × ${c2}x<sup>${n}</sup>`, a: `${c1*c2}x<sup>${m+n}</sup>`, cut: 0 };
+  const big=m+n+1; return { t: `${c1*c2}x<sup>${big}</sup> ÷ ${c2}x<sup>${n}</sup>`, a: `${c1}x<sup>${big-n}</sup>`, cut: 0 };
+});
+R.polyAdd = () => g(() => { const a1=ri(2,6),b1=ri(1,8),a2=ri(1,5),b2=ri(1,8),plus=rnd()<.5;
+  const ra=plus?a1+a2:a1-a2, rb=plus?b1+b2:b1-b2;
+  const fmt=(a,b)=>`${a}x ${b>=0?"+":M} ${Math.abs(b)}`;
+  const rbs = rb>=0?`+ ${rb}`:`${M} ${-rb}`;
+  return { t: `(${fmt(a1,b1)}) ${plus?"+":M} (${fmt(a2,b2)})`, a: ra===0?`${rb}`:`${ra}x ${rbs}`, cut: 0 };
+});
+R.polyMono = () => g(() => { const c=ri(2,5),a=ri(2,6),b=ri(1,8),sign=rnd()<.5;
+  return { t: `${c}x(${a}x ${sign?"+":M} ${b})`, a: `${c*a}x<sup>2</sup> ${sign?"+":M} ${c*b}x`, cut: 0 };
+});
+R.mulFormula = () => g(() => { const a=ri(1,6),b=ri(1,6),kind=pick(["sq+","sq-","diff"]);
+  if(kind==="sq+") return { t: `(x + ${a})<sup>2</sup>`, a: `x<sup>2</sup> + ${2*a}x + ${a*a}`, cut: 0 };
+  if(kind==="sq-") return { t: `(x ${M} ${a})<sup>2</sup>`, a: `x<sup>2</sup> ${M} ${2*a}x + ${a*a}`, cut: 0 };
+  return { t: `(x + ${a})(x ${M} ${a})`, a: `x<sup>2</sup> ${M} ${a*a}`, cut: 0 };
+});
+R.simul = () => g(() => { // 연립방정식 해 (정수해)
+  const x=ri(1,6),y=ri(1,6); const a=ri(1,3),b=ri(1,3),c=ri(1,3),d=ri(1,4);
+  if(a*d===b*c) return { t:`x + y = 5,  x − y = 1`, a:`x=3, y=2`, cut:0 };
+  const e=a*x+b*y, f=c*x+d*y;
+  return { t: `${a}x + ${b}y = ${e},  ${c}x + ${d}y = ${f}`, a: `x=${x}, y=${y}`, cut: 0 };
+});
+R.ineq = () => g(() => { const a=ri(2,6),x=ri(2,9),b=ri(1,12),plus=rnd()<.5,sign=pick([">","<","≥","≤"]);
+  const c=plus?a*x+b:a*x-b; if(c<=0) return { t:`2x + 3 > 9`, a:`x > 3`, cut:0 };
+  return { t: `${a}x ${plus?"+":M} ${b} ${sign} ${c}`, a: `x ${sign} ${x}`, cut: 0 };
+});
+// ===== N단계 (중1): 유리수 사칙 + 문자와 식 =====
+// ===== N단계 (중1): 유리수 사칙 + 문자와 식 =====
+// 기약분수 표시: {s:부호, n:분자, d:분모}
+function nred(n, d) { const g = gcd(Math.abs(n), Math.abs(d)) || 1; return [n / g, d / g]; }
+function ratStr(sign, n, d) { // 분수/정수 표시 (음수는 괄호)
+  if (d === 1) return sign < 0 ? `(−${n})` : `${n}`;
+  const fr = F(n, d);
+  return sign < 0 ? `(−${fr})` : fr;
+}
+function ansStr(v) { // v = [sign, n, d]
+  const [s, n, d] = v; const neg = s < 0 ? "−" : "";
+  return d === 1 ? `${neg}${n}` : `${neg}${F(n, d)}`;
+}
+const randRat = () => { const d = pick([2,3,4,5,6]); const n = ri(1, d*2); const s = rnd()<.5?-1:1; const [rn,rd]=nred(n,d); return [s,rn,rd]; };
+const toImp = ([s,n,d]) => [s*n, d]; // 부호포함 분자/분모
+const fromImp = (p,q) => { let s=(p<0)!==(q<0)?-1:1; p=Math.abs(p);q=Math.abs(q); const [rn,rd]=nred(p,q); return [rn===0?1:s,rn,rd]; };
+
+R.ratAdd = mode => g(() => {
+  const A=randRat(), B=randRat();
+  const [ap,aq]=toImp(A), [bp,bq]=toImp(B);
+  const op = mode==="sub"?-1:1;
+  const p = ap*bq + op*bp*aq, q = aq*bq;
+  const [rs,rn,rd]=fromImp(p,q);
+  return { t: `${ratStr(...A)} ${mode==="sub"?M:"+"} ${ratStr(...B)}`, a: ansStr([rs,rn,rd]), cut: 0 };
+});
+R.ratMul = mode => g(() => {
+  const A=randRat(), B=randRat(); const [ap,aq]=toImp(A), [bp,bq]=toImp(B);
+  let p,q;
+  if(mode==="div"){ p=ap*bq; q=aq*bp; } else { p=ap*bp; q=aq*bq; }
+  const [rs,rn,rd]=fromImp(p,q);
+  return { t: `${ratStr(...A)} ${mode==="div"?"÷":"×"} ${ratStr(...B)}`, a: ansStr([rs,rn,rd]), cut: 0 };
+});
+R.ratMix = () => g(() => { // 사칙혼합 (정수 위주, 부호규칙)
+  const a=ri(2,9)*(rnd()<.5?-1:1), b=ri(2,9)*(rnd()<.5?-1:1), c=ri(2,9);
+  const r = a + b*c;  // c는 양수
+  if(Math.abs(r)>60) return { t:`(−2) + 3 × (−4)`, a:`−14`, cut:0 };
+  const w=n=>n<0?`(−${-n})`:`${n}`;
+  return { t: `${w(a)} + ${w(b)} × ${c}`, a: r<0?`−${-r}`:`${r}`, cut: 0 };
+});
+R.ratPow = () => g(() => { const a=pick([2,3,4,5]), k=pick([2,3]); const base=rnd()<.5?-a:a;
+  const v=Math.pow(a,k)*((base<0&&k%2)?-1:1);
+  return { t: `${base<0?"(−"+a+")":a}<sup>${k}</sup>`, a: v<0?`−${-v}`:`${v}`, cut: 0 };
+});
+R.charVal = () => g(() => { const a=ri(2,9), b=ri(1,9), x=ri(-5,5), plus=rnd()<.5;
+  const v = plus? a*x+b : a*x-b;
+  const xs = x<0?`(−${-x})`:`${x}`;
+  return { t: `x = ${xs} 일 때, ${a}x ${plus?"+":M} ${b}`, a: v<0?`−${-v}`:`${v}`, cut: 0 };
+});
+R.charSimplify = () => g(() => { const a=ri(2,6),b=ri(2,6),c=ri(1,5);
+  return { t: `${a}x + ${b}x ${M} ${c}x`, a: `${a+b-c}x`, cut: 0 };
+});
+R.charExpand = () => g(() => { const a=ri(2,5),b=ri(2,9),sign=rnd()<.5;
+  return { t: `${a}(x ${sign?"+":M} ${b})`, a: `${a}x ${sign?"+":M} ${a*b}`, cut: 0 };
+});
+R.eqTrans = () => g(() => { const x=ri(2,15),a=ri(1,12),plus=rnd()<.5;
+  return { t: plus?`x + ${a} = ${x+a}`:`x ${M} ${a} = ${x-a}`, a: `x = ${x}`, cut: 0 };
+});
+R.eqFull = () => g(() => { while(1){ const a=ri(2,6),x=ri(2,9),b=ri(1,15),plus=rnd()<.5;
+  const c=plus?a*x+b:a*x-b; if(c<=0)continue;
+  return { t: `${a}x ${plus?"+":M} ${b} = ${c}`, a: `x = ${x}`, cut: 0 }; } });
+// 자릿값 (십진 구조)
+// 자릿값 (십진 구조)
+R.placevalue = mode => g(() => {
+  const h = ri(1, 9), t = ri(0, 9), o = ri(1, 9), n = h * 100 + t * 10 + o;
+  if (mode === "read") return { pv: { h, t, o, show: true }, t: `${n} 은 100이 □개, 10이 □개, 1이 □개`, a: `${h},${t},${o}`, cut: 0 };
+  return { pv: { h, t, o, show: false }, t: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는?`, a: n, cut: 0 };
+});
+// 큰 수 읽기 (만 단위)
+const KNUM = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+R.bignum = mode => g(() => {
+  const man = ri(1, 9) * 1000 + ri(0, 9) * 100 + ri(0, 9) * 10 + ri(1, 9);
+  const rest = ri(1, 9) * 1000 + ri(0, 9) * 100 + ri(0, 9) * 10 + ri(0, 9);
+  const n = man * 10000 + rest;
+  const kor = d => { const s = String(d).padStart(4, "0"); const u = ["천", "백", "십", ""];
+    return s.split("").map((c, i) => c === "0" ? "" : (c === "1" && i < 3 ? u[i] : KNUM[+c] + u[i])).join(""); };
+  if (mode === "read") return { t: `${n.toLocaleString()} 을 한글로 읽으면?`, a: `${kor(man)}만 ${kor(rest)}`, cut: 0 };
+  return { t: `${kor(man)}만 ${kor(rest)} 을 숫자로?`, a: n.toLocaleString(), cut: 0 };
+});
+// 등분할 (분수 도입 전)
+R.partition = () => g(() => { const b = ri(2, 4), q = ri(2, 4); const a = b * q;
+  return { part: { a, b, q }, t: `${a}개를 ${b}묶음으로 똑같이 나누면 한 묶음에?`, a: `${q}개`, cut: 0 };
+});
+// 문장제 (스토리 연산) — 한글 조사 자동 처리
+const digitJong = { "0": true, "1": true, "3": true, "6": true, "7": true, "8": true, "2": false, "4": false, "5": false, "9": false };
+const hasJongNum = n => { const last = String(n).replace(/[^0-9]/g, "").slice(-1); return digitJong[last] !== undefined ? digitJong[last] : false; };
+const eulNum = n => `${n}${hasJongNum(n) ? "을" : "를"}`;
+const hasJong = s => { const c = String(s).slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 !== 0 : false; };
+const eul = s => `${s}${hasJong(s) ? "을" : "를"}`;     // 을/를
+const iga = s => `${s}${hasJong(s) ? "이" : "가"}`;     // 이/가
+const eun = s => `${s}${hasJong(s) ? "은" : "는"}`;     // 은/는
+const nmSub = n => `${n}${hasJong(n) ? "이는" : "는"}`;  // 지민이는 / 수아는
+const nmPos = n => `${n}${hasJong(n) ? "이의" : "의"}`;  // 지민이의 / 수아의
+const nmNe = n => `${n}${hasJong(n) ? "이네" : "네"}`;   // 지민이네 / 수아네
+// 문장제 (스토리 연산)
+const NAMES = ["지민", "서준", "하윤", "도윤", "수아", "은우", "채원", "시우"];
+const THINGS = [["사탕","개"],["색종이","장"],["구슬","개"],["연필","자루"],["딱지","장"],["스티커","장"],["쿠키","개"],["블록","개"]];
+R.story = (lv) => g(() => {
+  const nm = pick(NAMES), [th, unit] = pick(THINGS);
+  const kind = pick(lv === "B" ? ["add","sub","three","inv"] : lv === "C" ? ["add2","sub2","three2"] : lv === "D" ? ["mul","times"] : lv === "F" ? ["mix"] : lv === "G" ? ["frac"] : lv === "H" ? ["dec"] : lv === "I" ? ["int"] : lv === "J" ? ["eq"] : ["div","share","rem"]);
+  if (kind === "add") { const a = ri(4,9), b = ri(3,9);
+    return { story: `${nmSub(nm)} ${eul(th)} ${a}${unit} 가지고 있었어요. 친구가 ${eul(b + unit)} 더 주었어요. ${eun(th)} 모두 몇 ${unit}일까요?`, sik: `${a}+${b}=${a+b}`, a: `${a+b}${unit}`, unit, cut: 20, track: 20 }; }
+  if (kind === "sub") { const a = ri(11,18), b = ri(3,9);
+    return { story: `${iga(th)} ${a}${unit} 있었어요. 그중 ${eul(b + unit)} 썼어요. 남은 ${eun(th)} 몇 ${unit}일까요?`, sik: `${a}${M}${b}=${a-b}`, a: `${a-b}${unit}`, unit, cut: a, track: 20 }; }
+  if (kind === "three") { const a = ri(8,14), b = ri(2,6), c = ri(2,6);
+    return { story: `버스에 ${a}명이 타고 있었어요. 정류장에서 ${b}명이 내리고 ${c}명이 탔어요. 지금 버스에는 몇 명이 있을까요?`, sik: `${a}${M}${b}+${c}=${a-b+c}`, a: `${a-b+c}명`, unit: "명", cut: 0 }; }
+  if (kind === "inv") { const ans = ri(4,9), add = ri(3,8);
+    return { story: `주머니에 ${iga(th)} 몇 ${unit} 있었어요. ${eul(add + unit)} 더 넣었더니 ${iga(String(ans+add) + unit)} 되었어요. 처음에 있던 ${eun(th)} 몇 ${unit}일까요?`, sik: `${ans+add}${M}${add}=${ans}`, a: `${ans}${unit}`, unit, cut: 0 }; }
+  if (kind === "add2") { const a = ri(23,68), b = ri(15,49);
+    return { story: `${nmNe(nm)} 반 학생이 ${a}명, 옆 반 학생이 ${b}명이에요. 두 반 학생은 모두 몇 명일까요?`, sik: `${a}+${b}=${a+b}`, a: `${a+b}명`, unit: "명", cut: 0 }; }
+  if (kind === "sub2") { const a = ri(45,95), b = ri(16,40);
+    return { story: `${iga(th)} ${a}${unit} 있었어요. ${eul(b + unit)} 나누어 주었어요. 남은 ${eun(th)} 몇 ${unit}일까요?`, sik: `${a}${M}${b}=${a-b}`, a: `${a-b}${unit}`, unit, cut: 0 }; }
+  if (kind === "three2") { const a = ri(30,60), b = ri(10,25), c = ri(10,25);
+    return { story: `${nmSub(nm)} ${eul(th)} ${a}${unit} 모았어요. ${eul(b + unit)} 동생에게 주고, ${eul(c + unit)} 새로 받았어요. 지금 몇 ${unit}일까요?`, sik: `${a}${M}${b}+${c}=${a-b+c}`, a: `${a-b+c}${unit}`, unit, cut: 0 }; }
+  if (kind === "mul") { const a = ri(2,9), b = ri(2,9);
+    return { story: `한 상자에 ${iga(th)} ${a}${unit}씩 들어 있어요. ${b}상자에는 ${iga(th)} 모두 몇 ${unit}일까요?`, sik: `${a}×${b}=${a*b}`, a: `${a*b}${unit}`, unit, cut: 0 }; }
+  if (kind === "times") { const a = ri(2,9), b = ri(2,6);
+    return { story: `${nmSub(nm)} ${eul(th)} ${a}${unit} 가지고 있어요. 형은 ${nmPos(nm)} ${b}배를 가지고 있어요. 형의 ${eun(th)} 몇 ${unit}일까요?`, sik: `${a}×${b}=${a*b}`, a: `${a*b}${unit}`, unit, cut: 0 }; }
+  if (kind === "div") { const b = ri(2,9), q = ri(2,9);
+    return { story: `${th} ${eul(String(b*q) + unit)} 한 상자에 ${b}${unit}씩 담으려고 해요. 상자는 몇 개 필요할까요?`, sik: `${b*q}÷${b}=${q}`, a: `${q}개`, unit: "개", cut: 0 }; }
+  if (kind === "share") { const b = ri(2,7), q = ri(2,9);
+    return { story: `${th} ${eul(String(b*q) + unit)} ${b}명에게 똑같이 나누어 주려고 해요. 한 명이 몇 ${unit}씩 받을까요?`, sik: `${b*q}÷${b}=${q}`, a: `${q}${unit}`, unit, cut: 0 }; }
+  if (kind === "mix") { const a = ri(2,9), b = ri(2,9), c = ri(10,40);
+    return { story: `한 봉지에 ${iga(th)} ${a}${unit}씩 들어 있어요. ${b}봉지를 사고 ${c}${unit} 더 받았어요. ${eun(th)} 모두 몇 ${unit}일까요?`, sik: `${a}×${b}+${c}=${a*b+c}`, a: `${a*b+c}${unit}`, unit, cut: 0 }; }
+  if (kind === "frac") { const d = ri(4,8), n1 = ri(1,d-2), n2 = ri(1,d-1-n1);
+    return { story: `피자를 ${d}조각으로 똑같이 나눴어요. ${nm}이가 ${n1}조각, 동생이 ${n2}조각을 먹었어요. 둘이 먹은 양은 전체의 얼마일까요?`, sik: `${n1}/${d} + ${n2}/${d} = ${n1+n2}/${d}`, a: `${n1+n2}/${d}`, unit: "", cut: 0 }; }
+  if (kind === "int") { const a = ri(2,9), b = ri(3,12);
+    return { story: `어제 기온은 영상 ${a}도였어요. 오늘은 어제보다 ${b}도 내려갔어요. 오늘 기온은 몇 도일까요?`, sik: `${a}${M}${b}=${a-b < 0 ? M + (b-a) : a-b}`, a: `${a-b < 0 ? "영하 " + (b-a) : "영상 " + (a-b)}도`, unit: "도", cut: 0 }; }
+  if (kind === "eq") { const x = ri(3,12), add = ri(2,9), tot = x + add;
+    return { story: `${nmSub(nm)} ${eul(th)} 몇 ${unit} 가지고 있었어요. ${add}${unit} 더 사서 모두 ${tot}${unit}가 되었어요. 처음에 가진 ${eun(th)} 몇 ${unit}일까요? (x로 놓고 식을 세워요)`, sik: `x + ${add} = ${tot}, x = ${x}`, a: `${x}${unit}`, unit, cut: 0 }; }
+  if (kind === "dec") { const a = ri(11,29), b = ri(11,29);
+    const f = v => (v/10).toFixed(1);
+    return { story: `물통에 물이 ${f(a)}L 있었어요. ${f(b)}L를 더 부었어요. 물은 모두 몇 L일까요?`, sik: `${f(a)}+${f(b)}=${f(a+b)}`, a: `${f(a+b)}L`, unit: "L", cut: 0 }; }
+  const b = ri(3,8), q = ri(2,8), r = ri(1,b-1);
+  return { story: `${th} ${eul(String(b*q+r) + unit)} ${b}${unit}씩 묶었어요. 몇 묶음이 되고 몇 ${unit} 남을까요?`, sik: `${b*q+r}÷${b}=${q}…${r}`, a: `${q}묶음 ${r}${unit}`, unit, cut: 0 };
+});
+// 진단 배치고사 — 단계별 대표 문항을 난이도 순으로
+const PLACEMENT = {
+  1: [["K", R.np(10,[1],"both")], ["K", R.ten("moa")], ["A", R.np(20,[2,3],"both")], ["A", R.np(20,[5],"both")],
+      ["B", R.addB(1,9,false)], ["B", R.subB(false)], ["B", R.addB(2,9,true)], ["B", R.subB(true)],
+      ["B", R.three20()], ["B", R.inverse()]],
+  2: [["C", R.teen30("add")], ["C", R.pm10(40)], ["C", R.two(50,"mixN")], ["C", R.two(100,"carry")],
+      ["C", R.two(100,"borrow")], ["C", R.threeC("add")], ["C", R.threeC("sub")],
+      ["D", R.gugu([2,3,4,5])], ["D", R.gugu([6,7,8,9])], ["D", R.mul3x1()],
+      ["E", R.div([2,3,4,5])], ["E", R.div([6,7,8,9])], ["E", R.divR()], ["E", R.divBig("3x1")]],
+  3: [["F", R.lcmR()], ["F", R.gcdR()], ["F", R.mixCalc(false)], ["F", R.round()],
+      ["G", R.fracSame("mix")], ["G", R.imp2mix("toMix")], ["G", R.reduce()], ["G", R.fracDiff("mix")],
+      ["G", R.fracMul("mix")], ["G8", R.fracDiv("frac")],
+      ["H", R.decPM(20)], ["H", R.decMul()], ["I", R.intPM("mix")], ["I", R.intMD("mix")]],
+};
+R.placement = level => n => {
+  const list = PLACEMENT[level];
+  return list.map(([tag, gen]) => { const it = gen(1)[0]; return Object.assign({}, it, { tag, cut: 0, bars: undefined, bar: undefined }); });
+};
+// 단원 미니테스트 — 단계별 대표 유형 12문항 + 합격선
+const UNIT = {
+  K: [R.np(10,[1],"both"), R.moagar("mix"), R.ten("moa"), R.ten("split"), R.zero(), R.cmp(10)],
+  A: [R.np(20,[1],"both"), R.np(20,[2,3],"both"), R.np(20,[4,5],"both"), R.np(20,[6,7],"both"), R.np(20,[10],"both"), R.chainK(3,"next")],
+  B: [R.addB(1,9,false), R.subB(false), R.ten10("make"), R.ten10("sub"), R.addB(2,9,true), R.subB(true), R.three20(), R.inverse()],
+  C: [R.teen30("add"), R.pm10(40), R.two(50,"mixN"), R.two(100,"carry"), R.two(100,"borrow"), R.over100("both"), R.threeC("add"), R.threeC("sub")],
+  D: [R.gugu([2,3,4,5]), R.gugu([6,7,8,9]), R.baemul(), R.mul2x1(), R.mul2x2(), R.mul3x1()],
+  E: [R.div([2,3,4,5]), R.div([6,7,8,9]), R.divR(), R.rel(), R.divBig("tens"), R.divBig("3x1")],
+  F: [R.lcmR(), R.gcdR(), R.divList(), R.mixCalc(false), R.mixCalc(true), R.round(), R.rangeCnt()],
+  G: [R.fracSame("mix"), R.imp2mix("toMix"), R.imp2mix("toImp"), R.reduce(), R.commonD(), R.fracDiff("mix"), R.fracMul("mix"), R.mixPM()],
+  H: [R.decPM(20), R.decMulNat(), R.frac2dec(), R.decCmp(), R.dec2(), R.decMul(), R.decDiv()],
+  I: [R.pow(), R.absCmp("abs"), R.absCmp("cmp"), R.intPM("add"), R.intPM("sub"), R.intMD("mul"), R.intMD("div"), R.intMix()],
+};
+R.unittest = st => n => {
+  const gens = UNIT[st], out = [];
+  for (let i = 0; i < n; i++) {
+    const it = gens[i % gens.length](1)[0];
+    out.push(Object.assign({}, it, { cut: 0, bar: undefined, bars: undefined }));
+  }
+  return out;
+};
+const UNIT_STD = { K:["12문항","8분","10개"], A:["12문항","7분","10개"], B:["12문항","6분","11개"], C:["12문항","10분","10개"],
+  D:["12문항","5분","11개"], E:["12문항","6분","11개"], F:["12문항","10분","10개"], G:["12문항","10분","10개"],
+  H:["12문항","8분","10개"], I:["12문항","8분","10개"] };
+// 숙달 기준표 (목표 시간·정답률)
+const STD_ROWS = [
+  ["K", "수 위치·10 만들기", "8~9문항", "5분", "90%", "수판 없이 10의 짝 즉답"],
+  ["A", "다음·이전 수", "8문항", "4분", "90%", "±2~5는 즉답, ±10은 줄 이동"],
+  ["B", "20 이내 덧뺄셈", "8문항", "3분", "95%", "받아올림·내림 손가락 없이"],
+  ["C", "두·세 자리 ±", "8문항", "5분", "90%", "세로셈 자리 정확, 올림 표시"],
+  ["D", "곱셈구구", "18문항", "2분", "100%", "구구단 완전 자동화"],
+  ["E", "나눗셈", "18문항", "3분", "95%", "곱셈 역으로 즉시 전환"],
+  ["F", "약수·배수·혼합", "8문항", "6분", "90%", "계산 순서 실수 없음"],
+  ["G", "분수", "8문항", "6분", "90%", "통분·약분 자동화"],
+  ["H", "소수", "8문항", "5분", "90%", "소수점 자리 실수 없음"],
+  ["I", "정수", "8문항", "5분", "90%", "부호 규칙 즉답"],
+];
+R.stdtable = () => n => [{ stdtable: true }];
+R.checklist = () => n => [{ checklist: true }];
+R.report = () => n => [{ report: true }];
+R.grademap = () => n => [{ grademap: true }];
+// 100판 빈칸 (특수 시트)
+R.grid100 = () => n => { const blanks = new Set(sample(1, 100, 15)); return [{ grid: 100, blanks }]; };
+// 숙달판: 여러 규칙 혼합
+const plain = gen => n => gen(n).map(it => { const o = Object.assign({}, it);
+  delete o.bar; delete o.bars; delete o.dec; delete o.beads; delete o.trackNums; delete o.numline; delete o.share; delete o.part; delete o.pv;
+  o.cut = 0; return o; });
+const mixG = gens => m => { const out = []; let guard = 0; while (out.length < m && guard < 3000) { guard++; const it = pick(gens)(1)[0]; if (it) out.push(it); } return out; };
+
+// 계산 방법 단계 설명
+const HOWTO = {
+  "K독립": ["수판을 머릿속에 그려요", "10의 짝을 바로 떠올려요", "예) 7+□=10 → 3"],
+  "A독립": ["수판 없이 세어 봐요", "몇 칸 뛰는지만 생각해요", "예) 12의 다음 수 3 → 15"],
+  "B독립": ["색띠(10)를 머릿속에 떠올려요", "10을 만들고 남은 만큼 더해요", "예) 8+5 → 10 만들고 3 → 13"],
+  "C독립": ["자리를 맞춰 머릿속으로 계산", "올림·내림만 손으로 표시해요", "예) 47+38 → 7+8=15(1올림) → 85"],
+  "D독립": ["구구단을 바로 떠올려요", "큰 곱셈은 자리별로 나눠요", "예) 7×8 → 56"],
+  "E독립": ["곱셈을 거꾸로 생각해요", "□×나누는 수 = 나눠지는 수", "예) 56÷7 → 7×8=56 → 8"],
+  "G독립": ["분모를 먼저 확인해요", "같으면 분자끼리, 다르면 통분", "예) 1/2+1/3 → 5/6"],
+  "H독립": ["소수점 자리를 맞춰요", "자연수처럼 계산하고 소수점 찍기", "예) 0.7+0.5 → 1.2"],
+  "K1": ["수판의 칸을 왼쪽부터 순서대로 세요", "보이는 숫자를 단서로 빈칸을 채워요", "예) 1,2,□,4 → 3"],
+  "K3": ["다음 수인지 이전 수인지 먼저 확인해요", "오른쪽(다음) 또는 왼쪽(이전) 한 칸", "예) 6의 이전 수 → 5"],
+  "K6": ["0을 더하거나 빼면 그대로예요", "자기 자신을 빼면 0", "예) 7−0=7, 7−7=0"],
+  "B1": ["n 큰 수는 +n, n 작은 수는 −n", "수판에서 그만큼 이동", "예) 7보다 3 큰 수 → 10"],
+  "B3": ["색띠(10)를 기준으로 생각해요", "10을 만드는 짝을 찾아요", "예) 7+3=10, 10−4=6"],
+  "B4": ["색띠(10)에서 한 번 쉬어 가요", "더할 수를 두 조각으로 갈라요", "예) 8+5 → 8+2+3 → 13"],
+  "C2": ["+10은 한 줄 아래, −10은 한 줄 위", "일의 자리는 그대로!", "예) 24+10 → 34"],
+  "C3": ["십의 자리끼리, 일의 자리끼리 계산", "올림·내림이 없어 자리별로 따로", "예) 23+14 → 37"],
+  "C5": ["옆으로 가면 +1, 아래로 가면 +10", "규칙을 보고 빈칸을 채워요", "예) 24 아래 → 34"],
+  "C6": ["더한 길을 되돌아오면 빼기", "100을 넘어도 규칙은 같아요", "예) 58+67=125 → 125−67=58"],
+  "D0": ["출발점에서 정한 수만큼 계속 뛰어요", "뛴 자리를 색칠하면 규칙이 보여요", "예) 3에서 5씩 → 3,8,13,18"],
+  "D2": ["같은 수를 계속 더하며 뛰어요", "뛴 자리를 이어 쓰면 수열", "예) 4씩 → 4,8,12,16"],
+  "D3": ["9씩 뛰기는 10 뛰고 1 뒤로", "8씩은 10 뛰고 2 뒤로", "예) 9+9 → 19−1 → 18"],
+  "D4": ["몇씩 몇 번인지 찾아요", "곱셈식으로 바꿔 써요", "예) 3의 4배 → 3×4=12"],
+  "E2": ["곱셈구구를 거꾸로 생각해요", "□×나누는 수 = 나눠지는 수", "예) 24÷6 → 6×4=24 → 4"],
+  "E5": ["곱셈식 하나로 나눗셈 둘을 만들어요", "세 수는 한 가족", "예) 3×4=12 → 12÷3=4, 12÷4=3"],
+  "F0": ["네 자리씩 끊어 읽어요", "만·억·조 단위를 붙여요", "예) 35,420 → 삼만 오천사백이십"],
+  "F2": ["두 수의 배수를 각각 써 봐요", "함께 나오는 첫 수가 최소공배수", "예) (4,6) → 12"],
+  "F3": ["1부터 그 수까지 나눠떨어지는 수를 찾아요", "짝을 지어 찾으면 안 빠뜨려요", "예) 12 → 1,2,3,4,6,12"],
+  "F4": ["두 수의 약수를 각각 구해요", "공통인 것 중 가장 큰 수", "예) (12,18) → 6"],
+  "G2": ["분모가 같으면 분자가 큰 쪽이 커요", "분모가 다르면 통분해서 비교", "예) 2/3 vs 3/5 → 10/15 vs 9/15"],
+  "H3": ["소수를 자연수만큼 여러 번 더해요", "소수점 자리는 그대로", "예) 0.2×3 → 0.6"],
+  "H4": ["소수를 똑같이 나눠요", "소수점 위치를 맞춰요", "예) 0.6÷2 → 0.3"],
+  "H5": ["분모를 10으로 만들어 봐요", "분자가 소수 첫째 자리", "예) 1/2 → 5/10 → 0.5"],
+  "I1": ["1과 자기 자신으로만 나눠지면 소수", "그 외에는 합성수", "예) 7 → 소수, 9 → 합성수"],
+  "I2": ["같은 수를 여러 번 곱한 것이 거듭제곱", "소수들의 곱으로 쪼개면 소인수분해", "예) 12 → 2×2×3"],
+  "I6": ["×÷ 먼저, 그다음 +−", "부호 규칙을 함께 적용", "예) 2+(−3)×4 → 2−12 → −10"],
+  "K2": ["수판에서 그 수를 찾아요", "다음 수는 오른쪽 한 칸, 이전 수는 왼쪽 한 칸", "예) 7의 다음 수 → 8"],
+  "K4": ["두 묶음의 구슬을 한곳에 모아요", "모두 몇 개인지 세어요", "예) 3과 4를 모으면 → 7"],
+  "K5": ["10칸을 채우려면 몇 개 더 필요한지 봐요", "색띠(10)가 기준!", "예) 6 + □ = 10 → 4"],
+  "A": ["출발 수를 수판에서 찾아요", "뛰는 칸 수만큼 오른쪽(다음)·왼쪽(이전)으로", "예) 12의 다음 수 3 → 15"],
+  "B2": ["앞의 수를 수판에서 찾아요", "더하는 수만큼 오른쪽으로 이동", "예) 6+3 → 6에서 3칸 → 9"],
+  "B5": ["앞의 수에서 색띠(10)까지 몇 칸인지 세어요", "10을 만들고 남은 수만큼 더 가요", "예) 8+5 → 8+2=10, 남은 3 → 13"],
+  "B6": ["큰 수에서 색띠(10)까지 뒤로 가요", "10에서 남은 수만큼 더 뒤로", "예) 13−5 → 13−3=10, 남은 2 → 8"],
+  "B7": ["앞에서부터 차례대로 계산해요", "중간 답을 기억하고 다음 계산", "예) 12+5−4 → 17−4 → 13"],
+  "B8": ["아는 것과 모르는 것을 나눠요", "반대 연산으로 □를 구해요", "예) □+3=10 → 10−3=7"],
+  "C0": ["100 묶음, 10 묶음, 1 낱개로 나눠요", "각 자리에 몇 개인지 세요", "예) 347 → 100이 3개, 10이 4개, 1이 7개"],
+  "C1": ["십의 자리는 줄로 이동(+10은 한 줄 아래)", "일의 자리는 칸으로 이동", "예) 12+15 → 1줄 아래(22), 5칸 → 27"],
+  "C4": ["십의 자리끼리, 일의 자리끼리 계산", "일의 자리가 10을 넘으면 십의 자리에 1 올림", "예) 28+15 → 8+5=13, 1 올림 → 43"],
+  "C7": ["일 → 십 → 백 순서로 계산", "10이 넘으면 윗자리에 작게 1을 써요", "예) 156+237 → 6+7=13(1올림) → 393"],
+  "D1": ["같은 수를 여러 번 뛰어요", "몇씩 몇 번 뛰었는지가 곱셈식", "예) 3씩 4번 → 3×4=12"],
+  "D5": ["십의 자리와 일의 자리로 나눠 곱해요", "두 결과를 더해요", "예) 12×3 → 30+6 → 36"],
+  "D6": ["아랫수를 십과 일로 나눠 두 번 곱해요", "자리를 맞춰 더해요", "예) 23×12 → 230+46 → 276"],
+  "E1": ["나누는 수만큼 뛰어 도착까지 몇 번인지 세요", "뛴 횟수가 몫", "예) 12÷3 → 3,6,9,12 → 4번"],
+  "E3": ["나누는 수만큼 뛰다가 남는 칸을 봐요", "남은 칸이 나머지 (나누는 수보다 작아요)", "예) 13÷4 → 3번 뛰고 1 남음 → 3…1"],
+  "E4": ["나눗셈을 하고 검산해요", "몫 × 나누는 수 = 처음 수면 정답", "예) 48÷4=12 → 12×4=48 ✓"],
+  "E6": ["앞자리부터 나눠요", "나누고 → 곱하고 → 빼고 → 내리고 반복", "예) 246÷2 → 123"],
+  "F1": ["그 수만큼 계속 뛰어요", "뛴 자리들이 모두 배수", "예) 3의 배수 → 3, 6, 9, 12 …"],
+  "F5": ["① 괄호 → ② ×÷ → ③ +− 순서", "먼저 계산할 곳에 ⌒ 표시하면 실수가 줄어요", "예) 3+4×5 → 20+3 → 23"],
+  "F6": ["이상·이하는 그 수 포함(●), 초과·미만은 제외(○)", "반올림은 뒷자리 0~4 버림, 5~9 올림", "예) 347 → 십의 자리 반올림 → 350"],
+  "G0": ["전체를 똑같은 크기로 나눠요", "한 묶음에 몇 개인지 세요", "예) 12개를 3묶음 → 4개"],
+  "G1": ["전체가 몇 칸인지 = 분모", "색칠된 칸 수 = 분자", "예) 4칸 중 3칸 → 3/4"],
+  "G3": ["분모는 그대로 두어요", "분자끼리만 더하거나 빼요", "예) 2/5 + 1/5 = 3/5"],
+  "G4": ["분모만큼 모이면 1이 돼요", "1을 묶고 남은 것이 분수 부분", "예) 7/4 → 1과 3/4"],
+  "G5": ["분자·분모를 같은 수로 나누면 약분", "같은 수를 곱하면 크기가 같은 분수", "예) 6/8 → 3/4"],
+  "G6": ["분모를 같게 만들어요(통분)", "분모의 최소공배수를 공통분모로", "예) 1/2 + 1/3 → 3/6 + 2/6 = 5/6"],
+  "G7": ["분자끼리, 분모끼리 곱해요", "약분 먼저 하면 쉬워요", "예) 2/3 × 1/2 = 1/3"],
+  "G8": ["몇 번 들어가는지 생각해요", "나누는 분수를 뒤집어 곱해도 같아요", "예) 3/4 ÷ 1/4 → 3"],
+  "H1": ["1을 10칸으로 나눈 것이 0.1", "색칠한 칸 수가 소수 첫째 자리", "예) 7칸 → 0.7"],
+  "H2": ["소수점 자리를 맞춰 계산해요", "1.0을 넘으면 자연수가 1 커져요", "예) 0.7+0.5 → 1.2"],
+  "H6": ["곱셈은 소수점 아래 자리 수를 더해요", "나눗셈은 둘 다 10배 하면 자연수", "예) 0.3×0.4=0.12 / 2.4÷0.6=4"],
+  "H7": ["비는 두 양을 : 로 나타내요", "비율 = 비교하는 양 ÷ 기준량", "백분율 = 비율 × 100"],
+  "I3": ["절댓값은 0에서 떨어진 거리", "수직선 오른쪽 수가 더 커요", "예) |−5| = 5"],
+  "I4": ["음수를 더하면 왼쪽(뒤)으로", "음수를 빼면 오른쪽(앞)으로", "예) 3 + (−5) = −2"],
+  "I5": ["같은 부호끼리 = +", "다른 부호끼리 = −", "예) (−3)×(−4)=12"],
+  "J3": ["모르는 수를 x로 놓아요", "상황을 방정식으로 세워요", "x를 구하고 답을 확인해요"],
+  "J1": ["x 자리에 수를 넣고 계산해요", "곱셈 먼저, 그다음 덧뺄셈", "예) x=4일 때 3x+2 → 14"],
+  "J2": ["x 없는 항을 반대편으로 옮겨요(부호 바뀜)", "마지막에 x의 계수로 나눠요", "예) 3x+6=15 → x=3"],
+};
+const HOWTO_SUFFIX = {
+  "숙달": ["수판 없이 머릿속으로 풀어요", "정확도를 지키면서 속도를 올려요", "다 풀면 시간을 적고 스스로 채점해요"],
+  "도전": ["배운 방법을 모두 써 보는 판이에요", "막히면 수판을 머릿속에 그려요", "천천히 정확하게 → 그다음 빠르게"],
+  "문장": ["무엇을 묻는지 밑줄 그어요", "숫자와 상황을 식으로 옮겨요", "식을 계산하고 단위를 붙여 답해요"],
+};
+function howtoFor(code) {
+  if (/^(진단|테스트|기준표)/.test(code)) return null;
+  for (const s of Object.keys(HOWTO_SUFFIX)) if (code.includes(s)) return HOWTO_SUFFIX[s];
+  for (const k of [code.slice(0,4), code.slice(0,3), code.slice(0,2), code[0]]) if (HOWTO[k]) return HOWTO[k];
+  return null;
+}
+// ===== 단계 → 페이지 (교재 1:1) =====
+// [코드, 페이지 이름, 방법 설명, 생성기, 수판범위, 기본 문항수, 열수]
+const STAGES = {
+진단: [
+ ["진단-1","배치고사 ① 초급 (K~B)","※ 한 문항씩 풀리는 곳까지 풀게 하세요. 막히는 지점이 시작 단계입니다.",R.placement(1),0,10,2],
+ ["진단-2","배치고사 ② 중급 (C~E)","※ 두 자리 이상 계산·구구단·나눗셈 판정",R.placement(2),0,14,2],
+ ["진단-3","배치고사 ③ 상급 (F~I)","※ 약수배수·분수·소수·정수 판정",R.placement(3),0,14,2],
+ ["기준표","숙달 기준표 (교사용)","각 단계 통과 기준 — 시간과 정답률을 모두 충족해야 다음 단계로!",R.stdtable(),0,1,1],
+ ["진도표","학생 진도 체크리스트","통과한 페이지에 ✓ 하세요. 학생 1명당 1장, 파일에 철해 보관합니다.",R.checklist(),0,1,1],
+ ["리포트","학부모 리포트 양식","한 달에 한 번 작성해 학부모께 전달합니다.",R.report(),0,1,1],
+ ["학년표","학년별·단원별 대응표","교과서 학년·단원과 클루맵 단계를 연결한 표 — 학부모 상담·진도 맞춤용",R.grademap(),0,1,1],
+],
+미니테스트: [
+ ["테스트-K","K단계 통과 테스트","수 위치·모으기가르기·10 만들기·0의 연산·비교",R.unittest("K"),0,12,2],
+ ["테스트-A","A단계 통과 테스트","다음·이전 수 1~10, 연속 채우기",R.unittest("A"),0,12,2],
+ ["테스트-B","B단계 통과 테스트","20 이내 덧뺄셈·받아올림/내림·세 수·역산",R.unittest("B"),0,12,2],
+ ["테스트-C","C단계 통과 테스트","두 자리~세 자리 덧뺄셈 (올림·내림 포함)",R.unittest("C"),0,12,2],
+ ["테스트-D","D단계 통과 테스트","곱셈구구·몇 배·두·세 자리 곱셈",R.unittest("D"),0,12,2],
+ ["테스트-E","E단계 통과 테스트","나눗셈·나머지·관계식·큰 수 나눗셈",R.unittest("E"),0,12,2],
+ ["테스트-F","F단계 통과 테스트","약수·배수·혼합계산·어림",R.unittest("F"),0,12,2],
+ ["테스트-G","G단계 통과 테스트","분수 사칙·약분·통분·대분수",R.unittest("G"),0,12,2],
+ ["테스트-H","H단계 통과 테스트","소수 사칙·분수↔소수·비교",R.unittest("H"),0,12,2],
+ ["테스트-I","I단계 통과 테스트","거듭제곱·절댓값·정수 사칙",R.unittest("I"),0,12,2],
+],
+K: [
+ ["K1-1","숫자 따라쓰기 (1~10)","방법) 회색 숫자를 따라 써 보세요!",R.trace(10),10,6,1],
+ ["K1-2","수 위치 찾기 (단서 2~3개)","방법) 보이는 숫자를 단서로 빈칸의 수를 써요!",R.posfind(10,2,3),10,6,1],
+ ["K1-3","수 위치 찾기 (단서 7개)","방법) 빈칸 3개만 채우면 돼요!",R.posfind(10,7,7),10,6,1],
+ ["K1-4","수 위치 찾기 (단서 6개)","방법) 빈칸 4개를 채워요!",R.posfind(10,6,6),10,6,1],
+ ["K2-1","다음 수 1","방법) 수판에서 한 칸 앞으로!",R.np(10,[1],"next"),10,8,1],
+ ["K2-2","이전 수 1","방법) 수판에서 한 칸 뒤로!",R.np(10,[1],"prev"),10,8,1],
+ ["K2-3","연속으로 세기","방법) 1씩 이어서 세어 보세요!",R.chain(10,1,"next"),10,6,1],
+ ["K3-1","다음·이전 수 혼합","방법) 앞? 뒤? 잘 보고 움직여요!",R.np(10,[1],"both"),10,8,1],
+ ["K3-2","다음·이전 수 혼합 2","방법) 헷갈리지 않게 천천히!",R.np(10,[1],"both"),10,8,1],
+ ["K4-1","모으기","방법) 두 묶음을 합쳐요!",R.moagar("moa"),0,8,2],
+ ["K4-2","가르기","방법) 한 수를 두 묶음으로 갈라요!",R.moagar("gar"),0,8,2],
+ ["K4-3","모으기·가르기 혼합","방법) 모으기와 가르기는 한 가족!",R.moagar("mix"),0,8,2],
+ ["K5-1","10 모으기","방법) 색띠(10)에 도착하는 짝꿍!",R.ten("moa"),0,8,2],
+ ["K5-2","10 가르기","방법) 10을 두 수로 갈라요!",R.ten("split"),0,8,2],
+ ["K5-3","10 만들기 (□식)","방법) □에 알맞은 수를 써요!",R.ten("blank"),0,9,3],
+ ["K6-1","0의 연산","방법) 0을 더하면 그대로, 자기를 빼면 0!",R.zero(),0,9,3],
+ ["K6-2","수 비교 (>, <)","방법) 수판에서 오른쪽에 있는 수가 커요!",R.cmp(10),0,9,3],
+ ["K독립-1","수판 없이 풀기","방법) 이제 수판 없이! 머릿속으로 떠올려 풀어요.",plain(mixG([R.ten("moa"),R.moagar("mix"),R.zero()])),0,9,3],
+ ["K숙달-1","숙달판 (혼합)","빠르게 풀어 보세요!",mixG([R.np(10,[1],"both"),R.ten("moa"),R.moagar("mix"),R.zero()]),0,18,2],
+],
+A: [
+ ["A1-0","숫자 쓰기 (1~20, 단서 15)","방법) 빈칸에 알맞은 수를 써요!",R.posfind(20,14,15),20,5,1],
+ ["A1-1","숫자 쓰기 (단서 12~13)","방법) 빈칸이 조금 늘었어요!",R.posfind(20,12,13),20,5,1],
+ ["A1-2","수 위치 찾기 (단서 2개)","방법) 두 단서로 위치를 찾아요!",R.posfind(20,2,2),20,6,1],
+ ["A1-3","수 위치 찾기 2","방법) 단서에서 몇 칸 떨어졌나요?",R.posfind(20,2,2),20,6,1],
+ ["A2-1","다음 수 2","방법) 두 칸 앞으로!",R.np(20,[2],"next"),20,8,1],
+ ["A2-2","이전 수 2","방법) 두 칸 뒤로!",R.np(20,[2],"prev"),20,8,1],
+ ["A2-3","2씩 이어 세기 (앞으로)","방법) 2씩 이어서!",R.chain(20,2,"next"),20,6,1],
+ ["A2-4","2씩 이어 세기 (뒤로)","방법) 2씩 되돌아가요!",R.chain(20,2,"prev"),20,6,1],
+ ["A3-1","다음·이전 수 3","방법) 세 칸 이동!",R.np(20,[3],"both"),20,8,1],
+ ["A3-2","다음·이전 수 4","방법) 네 칸 이동!",R.np(20,[4],"both"),20,8,1],
+ ["A3-3","다음·이전 수 5","방법) 5는 색띠 한 묶음!",R.np(20,[5],"both"),20,8,1],
+ ["A4-1","다음·이전 수 6·7","방법) 큰 뛰기도 똑같아요!",R.np(20,[6,7],"both"),20,8,1],
+ ["A4-2","다음·이전 수 8·9","방법) 10 뛰고 되돌아오면 빨라요!",R.np(20,[8,9],"both"),20,8,1],
+ ["A4-3","다음·이전 수 10","방법) 10 뛰기는 줄 바꾸기!",R.np(20,[10],"both"),20,8,1],
+ ["A4-4","다음·이전 수 11·12","방법) 큰 뛰기! 20을 넘는 수도 세어 봐요.",R.np(24,[11,12],"both"),24,8,1],
+ ["A5-1","혼합 (2~5)","방법) 몇 칸인지 먼저 확인!",R.np(20,[2,3,4,5],"both"),20,8,1],
+ ["A5-2","혼합 (1~3)","방법) 천천히 정확하게!",R.np(20,[1,2,3],"both"),20,8,1],
+ ["A6-1","다음 수 3 연속 채우기","방법) 단서에서 3씩 계속 앞으로! 판 밖으로 나가면 그 칸은 비워요.",R.chainK(3,"next"),0,8,1],
+ ["A6-2","다음 수 4 연속 채우기","방법) 4씩 계속 앞으로!",R.chainK(4,"next"),0,8,1],
+ ["A6-3","다음 수 5 연속 채우기","방법) 5씩 계속 앞으로!",R.chainK(5,"next"),0,8,1],
+ ["A6-4","다음 수 6·7 연속 채우기","방법) 6·7씩 큰 뛰기! 판 밖은 비워요.",mixG([R.chainK(6,"next"),R.chainK(7,"next")]),0,8,1],
+ ["A6-5","이전 수 3·5 연속 채우기","방법) 거꾸로도! 3·5씩 뒤로.",mixG([R.chainK(3,"prev"),R.chainK(5,"prev")]),0,8,1],
+ ["A독립-1","수판 없이 풀기 (다음·이전 수)","방법) 수판 없이 몇 칸 뛰는지만 생각해요.",R.np(20,[2,3,4,5],"both"),0,9,3],
+ ["A숙달-1","숙달판 (±2·3)","빠르게 풀어 보세요!",R.np(20,[2,3],"both"),0,18,3],
+ ["A숙달-2","숙달판 (±4·5·10)","빠르게 풀어 보세요!",R.np(20,[4,5,10],"both"),0,18,3],
+],
+B: [
+ ["B1-1","n 큰 수 = +n","방법) n 큰 수 = +n!",R.addB(1,5,false),20,10,2],
+ ["B1-2","n 작은 수 = −n","방법) n 작은 수 = −n!",R.subB(false),20,10,2],
+ ["B2-1","덧셈 (받아올림 없음)","방법) 수판에서 앞으로!",R.addB(1,9,false),20,10,2],
+ ["B2-2","뺄셈 (받아내림 없음)","방법) 뒤에서 앞으로!",R.subB(false),20,10,2],
+ ["B2-3","덧뺄셈 혼합","방법) 더하기는 앞, 빼기는 뒤에서 앞!",R.mixB(),20,10,2],
+ ["B3-1","10이 되는 덧셈","방법) 색띠(10)에 도착!",R.ten10("make"),20,8,2],
+ ["B3-2","10 만들기 (□식)","방법) □에 알맞은 수!",R.ten10("blank"),0,9,3],
+ ["B3-3","10에서 빼기","방법) 색띠에서 되돌아오기!",R.ten10("sub"),20,8,2],
+ ["B4-1","가르기 덧셈 (10에서 쉬기)","방법) 8+5 = 8+2+3 — 색띠에서 한 번 쉬어요!",R.split10("add"),20,6,1],
+ ["B4-2","가르기 뺄셈 (10에서 쉬기)","방법) 13−5 = 13−3−2!",R.split10("sub"),20,6,1],
+ ["B5-1","받아올림 덧셈 1","방법) 색띠(10)까지 가고, 남은 만큼 더!",R.addB(2,9,true),20,10,2],
+ ["B5-2","받아올림 덧셈 2","방법) 색띠를 건너요!",R.addB(2,9,true),20,10,2],
+ ["B5-3","받아올림 덧셈 3","방법) 이제 빨라졌죠?",R.addB(2,9,true),20,10,2],
+ ["B5-4","받아올림 덧셈 (식만)","방법) 수판 없이 도전!",R.addB(2,9,true),0,18,3],
+ ["B6-1","받아내림 뺄셈 1","방법) 색띠에서 한 번 쉬고 뒤로!",R.subB(true),20,10,2],
+ ["B6-2","받아내림 뺄셈 2","방법) 색띠를 건너 되돌아가요!",R.subB(true),20,10,2],
+ ["B6-3","받아내림 뺄셈 3","방법) 이제 빨라졌죠?",R.subB(true),20,10,2],
+ ["B6-4","받아내림 뺄셈 (식만)","방법) 수판 없이 도전!",R.subB(true),0,18,3],
+ ["B7-1","세 수 계산 1","방법) 앞에서부터 차례대로!",R.three20(),20,6,1],
+ ["B7-2","세 수 계산 2","방법) 중간 답을 기억해요!",R.three20(),20,6,1],
+ ["B7-3","세 수 계산 (식만)","방법) 수판 없이!",R.three20(),0,12,3],
+ ["B8-1","□ 구하기 (역산)","방법) 수판에서 거꾸로!",R.inverse(),0,12,3],
+ ["B독립-1","수판 없이 풀기 (덧뺄셈)","방법) 색띠(10)를 머릿속에! 여유 있게 풀어요.",mixG([R.addB(2,9,true),R.subB(true)]),0,8,2],
+ ["B독립-2","수판 없이 풀기 (세 수)","방법) 앞에서부터 차례대로, 중간 답을 기억해요.",R.three20(),0,8,2],
+ ["B도전-1","계산도전!","방법) 수판의 해당 칸에 숫자를 쓰며 풀어요!",R.mixB(),20,8,2],
+ ["B숙달-1","숙달판 (올림·내림 없음)","빠르게 풀어 보세요!",R.mixB(),0,18,3],
+ ["B문장-1","문장제 — 이야기로 풀기","방법) 무엇을 묻는지 찾고 → 수판에서 움직여 보고 → 식으로!",R.story("B"),0,4,1],
+ ["B숙달-2","숙달판 (10 이용)","10을 이용해 빠르게!",mixG([R.addB(2,9,true),R.subB(true)]),0,18,3],
+],
+C: [
+ ["C0-1","자릿값 — 100·10·1로 가르기","방법) 세 자리 수는 100·10·1 묶음! 블록으로 확인해요.",R.placevalue("read"),0,6,1],
+ ["C0-2","자릿값 — 묶음을 수로","방법) 100이 몇 개, 10이 몇 개, 1이 몇 개?",R.placevalue("write"),0,6,1],
+ ["C1-1","십몇+십몇 (30 이내)","방법) 십의 줄 내려가고(+10), 남은 칸 앞으로!",R.teen30("add"),30,6,2],
+ ["C1-2","빼기 (한 자리·십몇)","방법) 그냥 뒤로! 십몇 빼기는 줄 위로+뒤로!",R.teen30("sub"),30,6,2],
+ ["C1-3","색띠 건너기 (30 이내)","방법) 색띠(10·20)까지 가고 남은 만큼!",R.teen30("band"),30,6,2],
+ ["C2-1","10 큰 수·작은 수","방법) 아래 칸 = +10, 위 칸 = −10!",R.pm10(30),30,6,2],
+ ["C2-2","±10 (식만)","방법) 십의 자리만 1 바뀌어요!",R.pm10(40),0,12,3],
+ ["C3-1","두 자리 덧셈 (올림 없음)","방법) 줄 이동 + 칸 이동!",R.two(50,"addN"),0,8,2,5],
+ ["C3-2","두 자리 뺄셈 (내림 없음)","방법) 줄 위로 + 칸 뒤로!",R.two(50,"subN"),0,8,2,5],
+ ["C3-3","두 자리 혼합 (50 이내)","방법) 숫자 위치는 변하지 않아요!",R.two(50,"mixN"),0,8,2,5],
+ ["C4-0","두 자리±한 자리 (올림·내림)","방법) 색띠까지 가고, 남은 만큼!",R.two(100,"one"),0,8,2,10],
+ ["C4-1","받아올림 덧셈 (~100)","방법) 줄 이동 + 색띠 건너기!",R.two(100,"carry"),0,8,2,10],
+ ["C4-2","받아내림 뺄셈 (~100)","방법) 줄 위로 + 색띠 건너 뒤로!",R.two(100,"borrow"),0,8,2,10],
+ ["C4-3","올림·내림 혼합","방법) 십의 줄 먼저, 색띠는 그다음!",R.two(100,"mixC"),0,8,2,10],
+ ["C4-4","두 자리 계산 (식만·세로셈)","세로셈 조언) 자리 맞춰 쓰고 일의 자리부터!",R.two(100,"mixC"),0,12,3],
+ ["C5-0","50판 빈칸 채우기","방법) 옆으로 +1, 아래로 +10! (1~50)",R.grid50(),0,1,1],
+ ["C5-1","100판 빈칸 채우기","방법) 옆으로 +1, 아래로 +10!",R.grid100(),0,1,1],
+ ["C5-2","100판 빈칸 (세로 규칙)","방법) 같은 줄(세로)의 수는 10씩 커져요!",R.grid100(),0,1,1],
+ ["C6-1","합>100 덧셈 (150판)","방법) 줄 여러 개 내려가고 색띠 건너 앞으로!",R.over100("add"),0,10,2,15],
+ ["C6-2","큰 수에서 빼기","방법) 왔던 길을 되돌아가요!",R.over100("sub"),0,10,2,15],
+ ["C6-3","덧뺄셈 왕복","방법) 더한 길을 되돌아오면 빼기!",R.over100("both"),0,10,2,15],
+ ["C6-4","왕복으로 세 자리까지","방법) 판이 끝나도 같은 규칙!",R.three0(),0,10,2,15],
+ ["C6-5","세 자리 덧셈 (올림 없음)","방법) 백은 백끼리, 십은 십끼리!",R.three0("add"),0,9,3],
+ ["C7-1","세 자리 받아올림 덧셈","세로셈 조언) 일→십→백! 넘치면 윗자리에 1!",R.threeC("add"),0,9,3],
+ ["C7-2","세 자리 받아내림 뺄셈","세로셈 조언) 모자라면 윗자리에서 10을 빌려요!",R.threeC("sub"),0,9,3],
+ ["C7-3","세 자리 혼합","방법) 자리끼리 차근차근!",R.threeC("mix"),0,9,3],
+ ["C독립-1","수판 없이 풀기 (두 자리)","방법) 자리를 맞춰 머릿속으로! 올림·내림만 표시.",R.two(100,"mixC"),0,8,2],
+ ["C독립-2","수판 없이 풀기 (세 자리)","방법) 일→십→백 순서로 차근차근.",R.threeC("mix"),0,8,2],
+ ["C도전-1","계산도전! (세 수)","방법) 앞에서부터 차례대로!",R.three30(),30,6,2],
+ ["C문장-1","문장제 — 두 자리 이야기","방법) 큰 수도 똑같아요! 무엇을 묻는지부터 찾아요.",R.story("C"),0,4,1],
+ ["C숙달-1","숙달판 (올림·내림 없음)","빠르게 풀어 보세요!",R.two(50,"mixN"),0,18,3],
+ ["C숙달-2","숙달판 (올림·내림)","빠르게 풀어 보세요!",R.two(100,"mixC"),0,18,3],
+ ["C숙달-3","숙달판 (세 자리 첫걸음)","세로셈 조언) 자리 맞춰 차근차근!",R.three0(),0,18,3],
+ ["C숙달-4","숙달판 (세 자리 올림·내림)","세로셈 조언) 올림·내림 표시를 작게!",R.threeC("mix"),0,18,3],
+ ["C숙달-5","세 자리 덧셈 집중 연습","방법) 일→십→백! 올림 없는 것부터 올림 있는 것까지 덧셈만 모았어요.",mixG([R.three0("add"),R.threeC("add")]),0,18,3],
+],
+D: [
+ ["D0-1","출발·뛴수 색칠 50판","방법) 1~50 숫자를 쓰고, 문제대로 출발점에서 몇 뛴수 칸을 색칠해요!",R.colorboard(),0,1,1],
+ ["D0-2","뛴수로 이동 (더하기, 1~50)","방법) 출발점에서 몇 칸 앞으로 뛰면 어디?",R.jump50("add"),0,10,2,5],
+ ["D0-3","뛴수로 이동 (빼기, 1~50)","방법) 출발점에서 거꾸로 뛰면 어디?",R.jump50("sub"),0,10,2,5],
+ ["D1-1","2씩 뛰기 (수열)","방법) 2칸씩 앞으로! 2, 4, 6 …",R.seq([2]),0,4,1,10],
+ ["D1-2","5씩·10씩 뛰기","방법) 5씩은 5칸, 10씩은 한 줄!",R.seq([5,10]),0,4,1,10],
+ ["D1-3","0·1의 단","방법) 1씩 n번은 n! 0씩은 제자리 0!",R.gugu([0,1]),0,12,3],
+ ["D2-1","3씩 뛰기","방법) 3, 6, 9 … 색띠를 잘 봐요!",R.seq([3]),0,4,1,10],
+ ["D2-2","4씩 뛰기","방법) 4, 8, 12 …",R.seq([4]),0,4,1,10],
+ ["D3-1","6씩·7씩 뛰기","방법) 한 줄(10)에서 몇 칸 모자란가?",R.seq([6,7]),0,4,1,10],
+ ["D3-2","8씩·9씩 뛰기","방법) 9씩 = 10씩 가고 1 뒤로!",R.seq([8,9]),0,4,1,10],
+ ["D3-3","뛰기 혼합","방법) 몇씩 뛰는지 먼저 확인!",R.seq([2,3,5,8]),0,4,1,10],
+ ["D4-1","뛴수 → 곱셈식","방법) 3씩 4번 = 3×4!",R.baemul(),0,9,3],
+ ["D4-2","몇 배","방법) 3의 4배 = 3×4!",R.baemul(),0,9,3],
+ ["D5-1","두 자리×한 자리 (분배)","방법) 12×3 = 10×3 + 2×3!",R.mul2x1(),0,6,1],
+ ["D6-1","두 자리×두 자리 (부분곱)","방법) 23×12 = 23×10 + 23×2!",R.mul2x2(),0,6,1],
+ ["D6-2","세 자리×한 자리","세로셈 조언) 일의 자리부터, 올림은 작게!",R.mul3x1(),0,9,3],
+ ["D6-3","세 자리×두 자리","세로셈 조언) 부분곱 두 번, 줄 맞춰 더해요!",R.mul3x2(),0,9,3],
+ ["D독립-1","수판 없이 풀기 (곱셈)","방법) 구구단을 바로 떠올려요!",R.gugu([2,3,4,5,6,7,8,9]),0,9,3],
+ ["D도전-1","계산도전! (구구 혼합)","방법) 몇씩 몇 번 뛰나?",R.gugu([2,3,4,5,6,7,8,9]),0,12,3,10],
+ ["D문장-1","문장제 — 곱셈 이야기","방법) 몇씩 몇 묶음? 몇 배? → 곱셈식으로!",R.story("D"),0,4,1],
+ ["D숙달-1","숙달판 (2~5단)","빠르게 풀어 보세요!",R.gugu([2,3,4,5]),0,18,3],
+ ["D숙달-2","숙달판 (6~9단·0·1단)","빠르게 풀어 보세요!",R.gugu([6,7,8,9,0,1]),0,18,3],
+],
+E: [
+ ["E1-1","나눗셈 개념 (÷2·÷5)","방법) 몇 번 뛰면 도착? 2씩 뛰어 6까지 → 3번!",R.divTrack([2,5]),20,6,1],
+ ["E1-2","나눗셈 개념 (÷3·÷4)","방법) 나눗셈은 뛴수 거꾸로!",R.divTrack([3,4]),20,6,1],
+ ["E1-3","똑같이 나누기 (등분)","방법) 12개를 3명에게 → 한 명에 4개!",R.share(),0,6,1],
+ ["E2-1","나눗셈 (2~5로)","방법) 몇씩 몇 번 뛰나 세어 봐요!",R.div([2,3,4,5]),0,8,2,10],
+ ["E2-2","나눗셈 (6~9로)","방법) 곱셈구구를 거꾸로!",R.div([6,7,8,9]),0,8,2,10],
+ ["E2-3","나눗셈 종합","방법) 나눗셈 = 곱셈의 역!",R.div([2,3,4,5,6,7,8,9]),0,12,3,10],
+ ["E3-1","나머지 1 (수판) — 몫 … 나머지","방법) 몇씩 뛰고 남은 칸이 나머지! 앞칸=몫, 뒷칸=나머지",R.divR(20, true),20,6,1],
+ ["E3-2","나머지 2 (수판) — 몫 … 나머지","방법) 앞칸=몫, 뒷칸=나머지! 나머지는 나누는 수보다 작아요.",R.divR(30, true),30,6,1],
+ ["E4-1","두 자리÷한 자리 + 검산","방법) 검산: 몫×나누는 수 = 처음 수! 100판에서 뛰어 확인해요.",R.divChk(),0,8,2],
+ ["E4-2","두 자리÷한 자리 + 검산 2","방법) 몫이 두 자리여도 똑같아요!",R.divChk(),0,8,2],
+ ["E5-1","곱셈↔나눗셈 관계식","방법) 3×4=12면 12÷3=4! 세 수는 한 가족!",R.rel(),0,8,2],
+ ["E5-2","관계식 2","방법) 가족 관계를 알면 빨라져요!",R.rel(),0,8,2],
+ ["E4-3","두 자리÷한 자리 (나머지)","방법) 몫이 두 자리! 나누고 남은 수가 나머지. 몫 … 나머지",R.div2rem(),0,8,1],
+ ["E6-1","몇십·몇백 나누기","방법) 0을 떼고 구구로! 60÷2 → 6÷2=3 → 30!",R.divBig("tens"),0,9,3],
+ ["E6-2","세 자리÷한 자리","세로셈 조언) 나누고→곱하고→빼고→내리고!",R.divBig("3x1"),0,9,3],
+ ["E6-2b","세 자리÷한 자리 (나머지)","세로셈 조언) 마지막에 남는 수가 나머지!",R.div3rem(),0,8,1],
+ ["E6-3a","몇십으로 나누기","방법) 80÷20 → 8÷2=4! 0을 함께 떼요.",R.divBig("tens2"),0,9,3],
+ ["E6-3b","두 자리로 나누기 (쉬움)","방법) 13·14…로 나누기. 몇 배인지 어림!",R.divBig("2digA"),0,9,3],
+ ["E6-3","두 자리로 나누기","방법) 몇 배인지 어림하고 검산!",R.divBig("2dig"),0,9,3],
+ ["E독립-1","수판 없이 풀기 (나눗셈)","방법) 곱셈을 거꾸로! 구구단으로 바로 찾아요.",R.div([2,3,4,5,6,7,8,9]),0,9,3],
+ ["E도전-1","계산도전!","방법) 몇씩 뛰는지 확인하고 도착까지 세기!",R.div([4,5,6,7,8,9]),0,12,3,10],
+ ["E문장-1","문장제 — 나눗셈 이야기","방법) 똑같이 나누기? 몇 묶음? → 나눗셈식으로!",R.story("E"),0,4,1],
+ ["E숙달-1","숙달판 (2~5로)","빠르게 풀어 보세요!",R.div([2,3,4,5]),0,18,3],
+ ["E숙달-2","숙달판 (6~9로)","빠르게 풀어 보세요!",R.div([6,7,8,9]),0,18,3],
+],
+F: [
+ ["F0-1","큰 수 읽기 (만 단위)","방법) 네 자리씩 끊어서! 만 단위로 나눠 읽어요.",R.bignum("read"),0,6,1],
+ ["F0-2","큰 수 쓰기","방법) 한글을 숫자로! 만 자리부터 채워요.",R.bignum("write"),0,6,1],
+ ["F1-1","배수 쓰기 (2·3) — 100까지","방법) 100판 끝까지! 배수를 모두 써요.",R.mulFull([2, 3]),0,2,1],
+ ["F1-2","배수 쓰기 (4·5) — 100까지","방법) 100판 끝까지! 배수를 모두 써요.",R.mulFull([4, 5]),0,2,1],
+ ["F1-3","배수 쓰기 (6·7) — 100까지","방법) 100판 끝까지! 배수를 모두 써요.",R.mulFull([6, 7]),0,2,1],
+ ["F1-4","배수 쓰기 (8·9·10) — 100까지","방법) 100판 끝까지! 배수를 모두 써요.",R.mulFull([8, 9, 10]),0,3,1],
+ ["F2-1","최소공배수 1","방법) 두 뛰기가 함께 도착하는 첫 칸!",R.lcmR(),0,8,2,10],
+ ["F2-2","최소공배수 2","방법) 두 색으로 색칠하면 보여요!",R.lcmR(),0,8,2,10],
+ ["F3-1","약수 나열 1","방법) 정확히 도착하는 뛰기를 모두 찾아요!",R.divList(),0,6,1],
+ ["F3-2","약수 나열 2","방법) 짝을 지어 찾으면 안 빠뜨려요!",R.divList(),0,6,1],
+ ["F4-1","최대공약수 1","방법) 두 수 모두에 도착하는 가장 큰 뛰기!",R.gcdR(),0,8,2,10],
+ ["F4-2","최대공약수 2","방법) 약분의 열쇠!",R.gcdR(),0,8,2,10],
+ ["F5-1","혼합계산 (×÷ 먼저)","방법) ×÷ 먼저, +− 그다음!",R.mixCalc(false),0,10,2],
+ ["F5-2","혼합계산 (괄호)","방법) ① 괄호 ② ×÷ ③ +−!",R.mixCalc(true),0,10,2],
+ ["F6-1","수의 범위","방법) 이상·이하 포함(●), 초과·미만 제외(○)!",R.rangeCnt(),0,10,2],
+ ["F6-2","올림·버림·반올림","방법) 반올림: 0~4 버리고 5~9 올려요!",R.round(),0,10,2],
+ ["F문장-1","문장제 — 혼합계산 이야기","방법) ×÷ 먼저! 상황을 하나의 식으로.",R.story("F"),0,4,1],
+ ["F숙달-1","숙달판 (최소공배수·최대공약수)","빠르게 구해 보세요!",mixG([R.lcmR(),R.gcdR()]),0,12,2],
+],
+G: [
+ ["G0-1","등분할 — 똑같이 나누기","방법) 분수를 배우기 전! 똑같은 묶음으로 나눠요.",R.partition(),0,6,1],
+ ["G1-1","분수 읽기","방법) 색칠 칸이 분자, 전체 칸이 분모!",R.fracRead(),0,8,2],
+ ["G1-2","분수 나타내기","방법) 분모만큼 나눠진 막대에 분자만큼 색칠!",R.fracRead("write"),0,8,2],
+ ["G1-3","분수 읽기 2","방법) 등분 수를 먼저 세요!",R.fracRead(),0,8,2],
+ ["G2-1","단위분수 비교","방법) 많이 나눌수록 한 칸은 작아요! 1/3 > 1/4",R.fracCmp("unit"),0,8,2],
+ ["G2-2","동분모 비교","방법) 분모 같으면 분자 큰 쪽!",R.fracCmp("same"),0,8,2],
+ ["G2-3","이분모 비교 (통분)","방법) 분모를 같게 만들어 비교!",R.fracCmp("diff"),0,8,2],
+ ["G3-1","동분모 덧셈","방법) 분모 그대로, 분자끼리 +! 막대로 확인해요.",R.fracSame("add", true),0,6,2],
+ ["G3-2","동분모 뺄셈","방법) 분모 그대로, 분자끼리 −! 막대로 확인해요.",R.fracSame("sub", true),0,6,2],
+ ["G3-3","동분모 혼합","방법) 분모는 절대 안 변해요!",R.fracSame("mix"),0,8,2],
+ ["G4-0","진분수·가분수·대분수 구분","방법) 분자<분모=진분수, 분자≥분모=가분수!",R.fracKind(),0,9,3],
+ ["G4-1","가분수 → 대분수","방법) 분모만큼 모이면 1!",R.imp2mix("toMix"),0,8,2],
+ ["G4-2","대분수 → 가분수","방법) 1은 분모/분모!",R.imp2mix("toImp"),0,8,2],
+ ["G4-3","합이 1을 넘는 덧셈","방법) 가분수로 구하고 대분수로 고쳐요!",R.overOne(),0,8,2],
+ ["G4-4","대분수 덧셈·뺄셈","방법) 자연수끼리, 분수끼리! 넘치면 받아올림!",R.mixPM(),0,8,2],
+ ["G4-5","자연수 − 분수","방법) 1을 분수로 바꿔서 빼요!",R.wholeMinus(),0,8,2],
+ ["G5-1","크기가 같은 분수","방법) 분자·분모에 같은 수를 곱해요!",R.eqFrac(),0,8,2],
+ ["G5-2","약분","방법) 최대공약수로 나눠 간단하게!",R.reduce(),0,8,2],
+ ["G5-3","통분","방법) 분모의 최소공배수로!",R.commonD(),0,8,2],
+ ["G6-1","이분모 덧셈","방법) 통분 먼저!",R.fracDiff("add"),0,8,2],
+ ["G6-2","이분모 뺄셈","방법) 통분 먼저!",R.fracDiff("sub"),0,8,2],
+ ["G6-3","이분모 혼합","방법) 통분하면 동분모와 똑같아요!",R.fracDiff("mix"),0,8,2],
+ ["G7-1","분수 × 자연수","방법) 분자에 곱해요!",R.fracMul("nat"),0,8,2],
+ ["G7-2","분수 × 분수","방법) 분자끼리, 분모끼리!",R.fracMul("frac"),0,8,2],
+ ["G7-3","분수 곱셈 혼합","방법) 약분 먼저 하면 편해요!",R.fracMul("mix"),0,8,2],
+ ["G7-4","대분수 곱셈","방법) 가분수로 바꿔 곱해요!",R.mixMul(),0,8,2],
+ ["G문장-1","문장제 — 분수 이야기","방법) 전체를 몇 조각으로? 먹은 양을 분수로!",R.story("G"),0,4,1],
+ ["G독립-1","막대 없이 풀기 (분수)","방법) 그림 없이! 분모를 먼저 확인해요.",plain(mixG([R.fracSame("mix"),R.fracDiff("mix")])),0,8,2],
+ ["G숙달-1","숙달판 (분수 종합)","빠르게 풀어 보세요!",mixG([R.fracSame("mix"),R.fracDiff("mix"),R.fracMul("mix")]),0,12,2],
+],
+G8: [
+ ["G8-1","자연수 ÷ 단위분수","방법) 2÷1/3: 1을 3칸으로 → 2에는 6번!",R.fracDiv("unit"),0,8,2],
+ ["G8-2","분수 ÷ 자연수","방법) 분자를 나누거나, ×1/n!",R.fracDiv("nat"),0,8,2],
+ ["G8-3","분수 ÷ 분수","방법) 몇 번 들어가나? 분모 같으면 분자끼리!",R.fracDiv("frac"),0,8,2],
+],
+H: [
+ ["H1-1","소수 읽기","방법) 10칸이 1! 한 칸은 0.1!",R.decRead("read"),0,8,2],
+ ["H1-2","소수 나타내기","방법) 0.6이면 6칸!",R.decRead("write"),0,8,2],
+ ["H1-3","소수 크기 비교","방법) 0.7=0.70! 왼쪽 자리부터 비교!",R.decCmp(),0,8,2],
+ ["H2-1","소수 덧셈 (합<1)","방법) 2칸에서 3칸 앞으로 → 0.5!",R.decPM(10),0,8,2],
+ ["H2-2","소수 덧셈 (1.0 건너기)","방법) 색띠(1.0)를 건너요 — 받아올림과 같아요!",R.decPM(20),0,8,2],
+ ["H2-3","소수 뺄셈","방법) 뒤에서 앞으로 — 받아내림과 같아요!",R.decPM(20),0,8,2],
+ ["H3-1","소수 × 자연수","방법) 0.2씩 3번 뛰면 0.6!",R.decMulNat(),0,8,2],
+ ["H4-1","소수 ÷ 자연수","방법) 6칸을 2묶음으로 → 0.3!",R.decMulNat(),0,8,2],
+ ["H5-1","분수 ↔ 소수","방법) 분모를 10으로 만들면 보여요!",R.frac2dec(),0,8,2],
+ ["H6-1","소수 둘째 자리 ±","방법) 자리를 맞추면 올림·내림도 똑같아요!",R.dec2(),0,8,2],
+ ["H6-2","소수 × 소수","방법) 3×4=12, 소수점 아래 자리 수를 더해요!",R.decMul(),0,8,2],
+ ["H6-3","소수 ÷ 소수","방법) 둘 다 10배 하면 자연수 나눗셈!",R.decDiv(),0,8,2],
+ ["H문장-1","문장제 — 소수 이야기","방법) L·kg 같은 소수 단위! 자리 맞춰 계산.",R.story("H"),0,4,1],
+ ["H7-1","비 알아보기","방법) 두 양을 비교! 빨강 : 파랑 으로 써요.",R.ratio("read"),0,8,1],
+ ["H7-2","비율 (분수로)","방법) 비 → 분수! 기준이 분모예요.",R.ratio("rate"),0,8,1],
+ ["H7-3","백분율","방법) 비율 × 100 = 백분율! 0.25 → 25%",R.ratio("percent"),0,8,2],
+ ["H7-4","백분율 계산","방법) 200의 25% = 200 × 0.25!",R.ratio("pcalc"),0,8,2],
+ ["H7-5","비례식·비례배분","방법) 안쪽끼리 바깥쪽끼리 곱이 같아요!",mixG([R.ratio("prop"),R.propshare()]),0,8,1],
+ ["H독립-1","트랙 없이 풀기 (소수)","방법) 소수점 자리만 맞추면 자연수와 같아요.",plain(mixG([R.decPM(20),R.decMulNat()])),0,8,2],
+ ["H숙달-1","숙달판 (소수 종합)","빠르게 풀어 보세요!",mixG([R.decPM(20),R.decMulNat()]),0,12,3],
+],
+I: [
+ ["I1-1","소수(素數) 판별","방법) 약수가 1과 자기뿐이면 소수!",R.prime(),0,9,3],
+ ["I1-2","소수·합성수 구분","방법) 2, 3, 5, 7, 11 … 은 소수!",R.prime(),0,9,3],
+ ["I2-1","거듭제곱","방법) 2×2×2 = 2³ = 8!",R.pow(),0,8,2],
+ ["I2-2","소인수분해","방법) 소수만 남을 때까지 쪼개요!",R.pow(),0,8,2],
+ ["I3-1","절댓값","방법) 0에서 얼마나 먼가!",R.absCmp("abs"),0,9,3],
+ ["I3-2","정수 크기 비교","방법) 수직선 오른쪽이 큰 수!",R.absCmp("cmp"),0,9,3],
+ ["I4-1","정수 덧셈","방법) 음수를 더하면 뒤로!",R.intPM("add"),0,8,2],
+ ["I4-2","정수 뺄셈","방법) 음수를 빼면 앞으로!",R.intPM("sub"),0,8,2],
+ ["I4-3","정수 덧뺄셈 혼합","방법) 0 색띠를 건너요!",R.intPM("mix"),0,8,2],
+ ["I5-1","정수 곱셈","방법) 같은 부호=+, 다른 부호=−!",R.intMD("mul"),0,8,2],
+ ["I5-2","정수 나눗셈","방법) 곱셈의 역! 부호 규칙 동일!",R.intMD("div"),0,8,2],
+ ["I6-1","정수 혼합계산","방법) ×÷ 먼저, 앞에서부터!",R.intMix(),0,8,2],
+ ["I문장-1","문장제 — 정수 이야기","방법) 영상·영하, 오르고 내리고! 0을 기준으로.",R.story("I"),0,4,1],
+ ["I숙달-1","숙달판 (정수 종합)","빠르게 풀어 보세요!",mixG([R.intPM("mix"),R.intMD("mix")]),0,12,2],
+],
+J: [
+ ["J1-1","문자식 값 구하기","방법) x 자리에 수를 넣고 계산! 곱셈 먼저.",R.letterVal(),0,8,2],
+ ["J1-2","동류항 정리","방법) x끼리만 더하고 빼요! 계수만 계산.",R.letter("simple"),0,8,2],
+ ["J1-3","괄호 풀기 (분배법칙)","방법) 3(x+2) = 3x + 6! 밖의 수를 안쪽 모두에 곱해요.",R.letter("expand"),0,8,2],
+ ["J2-1","일차방정식 ① x±a=b","방법) 반대 연산으로 x만 남겨요!",R.eqSimple(),0,8,2],
+ ["J2-2","일차방정식 ② ax+b=c","방법) 먼저 b를 옮기고, 마지막에 a로 나눠요!",R.equation("full"),0,8,2],
+ ["J2-3","일차부등식","방법) 방정식과 같아요! 단, 음수로 나누면 부등호 방향이 바뀌어요.",R.ineq(),0,8,2],
+ ["J3-1","문장제 — 방정식 활용","방법) 모르는 수를 x로 두고 식을 세워요!",R.story("J"),0,4,1],
+ ["J숙달-1","숙달판 (문자와 식 종합)","빠르게 풀어 보세요!",mixG([R.letterVal(),R.letter("simple"),R.eqSimple()]),0,12,3],
+],
+N: [
+ ["N1-1","유리수 덧셈 [속달]","방법) 부호가 같으면 더하고 그 부호, 다르면 절댓값 큰 쪽에서 빼고 그 부호!",R.ratAdd("add"),0,15,3],
+ ["N1-2","유리수 뺄셈 [속달]","방법) 빼기는 부호 바꿔 더하기! −(−3) = +3",R.ratAdd("sub"),0,15,3],
+ ["N2-1","유리수 곱셈 [속달]","방법) 부호 먼저 (같은 부호 +, 다른 부호 −) → 분자끼리·분모끼리!",R.ratMul("mul"),0,15,3],
+ ["N2-2","유리수 나눗셈 [속달]","방법) 나누는 수의 역수를 곱해요! ÷ = × 뒤집기",R.ratMul("div"),0,15,3],
+ ["N3-1","유리수 사칙혼합 [속달]","방법) 거듭제곱 → ×÷ → +− 순서! 부호 규칙 함께.",R.ratMix(),0,12,2],
+ ["N3-2","거듭제곱 [속달]","방법) 밑을 여러 번 곱해요. 음수의 짝수 거듭제곱은 +, 홀수는 −!",R.ratPow(),0,12,3],
+ ["N4-1","문자식 값 구하기 [속달]","방법) x 자리에 수를 넣고 계산! 음수는 괄호로.",R.charVal(),0,12,2],
+ ["N4-2","동류항 정리 [속달]","방법) x끼리만 계수를 더하고 빼요!",R.charSimplify(),0,15,3],
+ ["N4-3","괄호 풀기 (분배) [속달]","방법) 밖의 수를 괄호 안 모든 항에 곱해요!",R.charExpand(),0,12,2],
+ ["N5-1","일차방정식 ① 이항 [속달]","방법) 상수를 반대편으로 옮기면 부호가 바뀌어요!",R.eqTrans(),0,12,2],
+ ["N5-2","일차방정식 ② ax+b=c [속달]","방법) 상수 먼저 이항 → 계수로 나누기!",R.eqFull(),0,12,2],
+ ["N5-3","일차방정식 활용 [속달]","방법) 모르는 수를 x로 놓고 식을 세워요!",R.story("J"),0,4,1],
+ ["N숙달-1","숙달판 (유리수 종합)","빠르게 풀어 보세요!",mixG([R.ratAdd("add"),R.ratAdd("sub"),R.ratMul("mul"),R.ratMul("div")]),0,15,3],
+],
+L: [
+ ["L1-1","순환소수 → 분수 [속달]","방법) 순환마디를 x로 두고 10배·100배 해서 빼요!",R.repeatDec(),0,8,2],
+ ["L2-1","지수법칙 ① 곱셈 [속달]","방법) 밑이 같으면 지수를 더해요! aᵐ×aⁿ=aᵐ⁺ⁿ",R.expLaw("mul"),0,15,3],
+ ["L2-2","지수법칙 ② 나눗셈·거듭 [속달]","방법) 나눗셈은 지수 빼기, 거듭제곱은 지수 곱하기!",mixG([R.expLaw("div"),R.expLaw("pow")]),0,15,3],
+ ["L3-1","단항식 곱셈·나눗셈 [속달]","방법) 계수는 계수끼리, 문자는 지수법칙!",mixG([R.monoCalc("mul"),R.monoCalc("div")]),0,12,2],
+ ["L4-1","다항식 덧셈·뺄셈 [속달]","방법) 동류항끼리! 뺄셈은 괄호 앞 −를 모든 항에 분배.",R.polyAdd(),0,10,2],
+ ["L4-2","다항식 × 단항식 [속달]","방법) 분배법칙! 밖의 단항식을 안쪽 모든 항에 곱해요.",R.polyMono(),0,10,2],
+ ["L5-1","곱셈공식 [속달]","방법) (x±a)² = x²±2ax+a², (x+a)(x−a) = x²−a²",R.mulFormula(),0,10,2],
+ ["L6-1","연립방정식 [속달]","방법) 한 문자를 없애요! 대입 또는 가감으로.",R.simul(),0,8,1],
+ ["L7-1","일차부등식 [속달]","방법) 방정식처럼 풀되, 음수로 나누면 부등호 방향이 바뀌어요!",R.ineq(),0,12,2],
+ ["L숙달-1","숙달판 (식 계산 종합)","빠르게 풀어 보세요!",mixG([R.expLaw("mul"),R.polyAdd(),R.mulFormula()]),0,12,2],
+],
+M: [
+ ["M1-1","제곱근 구하기 [속달]","방법) 제곱해서 그 수가 되는 값! √(a²b) = a√b 로 간단히.",R.sqrtEval(),0,12,3],
+ ["M2-1","근호의 곱셈·나눗셈 [속달]","방법) √a × √b = √(ab), √a ÷ √b = √(a/b)",mixG([R.sqrtMulDiv("mul"),R.sqrtMulDiv("div")]),0,12,3],
+ ["M2-2","근호의 덧셈·뺄셈 [속달]","방법) 근호 안이 같아야 계수끼리! 3√2 + 2√2 = 5√2",R.sqrtAdd(),0,12,3],
+ ["M2-3","분모의 유리화 [속달]","방법) 분모·분자에 같은 근호를 곱해요!",R.rationalize(),0,10,2],
+ ["M3-1","인수분해 ① 공통인수 [속달]","방법) 공통으로 들어간 것을 밖으로 묶어요!",R.factorCommon(),0,10,2],
+ ["M3-2","인수분해 ② 공식 [속달]","방법) 완전제곱·합차공식·x²+(a+b)x+ab 활용!",R.factorFormula(),0,10,2],
+ ["M4-1","이차방정식 (인수분해) [속달]","방법) 인수분해 → 각 인수 = 0!",R.quadFactor(),0,10,2],
+ ["M4-2","이차방정식 (근 구하기) [속달]","방법) x²−(합)x+(곱)=0 → 두 근을 찾아요!",R.quadFormula(),0,10,2],
+ ["M숙달-1","숙달판 (제곱근·인수분해 종합)","빠르게 풀어 보세요!",mixG([R.sqrtAdd(),R.factorFormula(),R.quadFactor()]),0,10,2],
+],
+};
+const STAGE_TITLES = { 진단:"진단 배치고사 · 숙달 기준표", 미니테스트:"단원 통과 테스트 (K~I)", K:"수 위치와 10 (7세)", A:"1~20 다음·이전 수 (초1)", B:"20 이내 덧뺄셈 (초1)", C:"수 확장 1~150·세 자리 (초2~3)", D:"곱셈·뛴수 (초2~4)", E:"나눗셈 (초3~4)", F:"약수·배수·혼합계산·어림 (초5)", G:"분수 (초3~6)", G8:"분수 나눗셈 (초6)", H:"소수 (초4~6)", I:"정수 (중1)", J:"문자와 식·방정식 (중1)", N:"유리수·문자와 식 (중1)", L:"식 계산·연립·부등식 (중2)", M:"제곱근·인수분해·이차방정식 (중3)" };
+
+// ===== UI =====
+const selStage = document.getElementById("selStage");
+const selPage = document.getElementById("selPage");
+Object.keys(STAGES).forEach(st => {
+  const o = document.createElement("option");
+  o.value = st; o.textContent = `${st}단계 — ${STAGE_TITLES[st]}`;
+  selStage.appendChild(o);
+});
+function fillPages() {
+  const st = selStage.value;
+  selPage.innerHTML = "";
+  STAGES[st].forEach((p, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = `${p[0]} ${p[1]}`;
+    selPage.appendChild(o);
+  });
+}
+selStage.addEventListener("change", () => { fillPages(); build(); });
+selPage.addEventListener("change", build);
+selStage.value = "B"; fillPages(); selPage.value = 10; // 기본: B5-1 받아올림
+
+function trackHTML(cut, range, nums, clues) {
+  if (!range) return "";
+  const Mx = cut && cut < range ? cut : range;
+  const rows = Math.ceil(range / 10);
+  const rh = rows === 1 ? 34 : rows === 2 ? 28 : 22;
+  const cw = rows === 1 ? 34 : rows === 2 ? 32 : 30;
+  let cells = "";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < 10; c++) {
+    const n = r * 10 + c + 1;
+    let inner = "";
+    if (nums) {
+      if (clues === "all") inner = `<span class="trace">${n}</span>`;
+      else if (clues && clues.has(n)) inner = String(n);
+      else inner = `<span class="ansn">${n}</span>`;
+    }
+    if (n <= Mx) cells += `<div class="cell${(c === 4 || c === 5) ? " band" : ""}">${inner}</div>`;
+    else cells += `<div class="cell gone"></div>`;
+  }
+  return `<div class="track" style="grid-template-rows:repeat(${rows},${rh}px);grid-template-columns:repeat(10,${cw}px)">${cells}</div>`;
+}
+function bigboardHTML(rows) {
+  const rh = rows <= 5 ? 15 : rows === 10 ? 11.6 : 8.6; // mm 단위 행 높이
+  let cells = "";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < 10; c++) {
+    const n = r * 10 + c + 1;
+    const anchor = (rows === 15 && n === 100) ? `<span class="anchor">100</span>` : "";
+    cells += `<div class="cell${(c === 4 || c === 5) ? " band" : ""}">${anchor}</div>`;
+  }
+  return `<div class="bigboard" style="grid-template-rows:repeat(${rows},${rh}mm)">${cells}</div>`;
+}
+
+function makePaper(st, pi, seed) {
+  const [code, name, explain, gen, range, cnt, cols] = STAGES[st][pi];
+  const stageIdx = Object.keys(STAGES).indexOf(st);
+  srand(seed * 7919 + stageIdx * 997 + pi * 131 + 17);
+  const items = gen(cnt);
+  const paper = document.createElement("div");
+  paper.className = "paper";
+  const isGrid = items[0] && items[0].grid;
+  const isCB = items[0] && items[0].colorboard;
+  const total = isGrid ? items[0].blanks.size : isCB ? items[0].tasks.length : items.length;
+  paper.innerHTML = `
+    <div class="hdr"><span>${name}</span><span>${st}단계 워크지</span></div>
+    <div class="meta"><span class="chip">${st}</span><span>${code} · ${seed}판</span></div>
+    <div class="explain">${explain}</div>
+    <div class="howtoslot"></div>
+    <div class="timebar">이름: ________________ &nbsp;&nbsp; 날짜: ____월 ____일 &nbsp;&nbsp; 걸린 시간: ____분 ____초 &nbsp;&nbsp; 맞은 개수: ____ / ${total}</div>
+    <div class="itemwrap"></div>
+    <div class="qrslot"></div>
+    <div class="footer"><img src="${LOGO_B64}" alt="콩콩연산"> <span>콩콩연산 · 특허받은 연산</span></div>`;
+  const ht = howtoFor(code);
+  const slot = paper.querySelector(".howtoslot");
+  if (ht && slot) slot.outerHTML = `<div class="howto"><b>이렇게 풀어요</b>① ${ht[0]} &nbsp;→&nbsp; ② ${ht[1]} &nbsp;→&nbsp; <span class="ex">${ht[2]}</span></div>`;
+  else if (slot) slot.remove();
+  const board = STAGES[st][pi][7] || 0;
+  const wrapEl = paper.querySelector(".itemwrap");
+  let box;
+  if (board) {
+    wrapEl.className = "withboard";
+    wrapEl.innerHTML = bigboardHTML(board) + '<div class="items"></div>';
+    box = wrapEl.querySelector(".items");
+  } else {
+    wrapEl.className = "items";
+    box = wrapEl;
+  }
+  if (items[0] && items[0].grademap) {
+    box.className = "items onecol";
+    const GRADE = [
+      ["초1-1", "9까지 수·모으기가르기 / 한 자리 덧뺄셈", "K, A, B1~B4"],
+      ["초1-2", "50까지 수 / 받아올림·내림 덧뺄셈", "B5~B8, C1~C2"],
+      ["초2-1", "세 자리 수 / 두 자리 덧뺄셈", "C0, C3~C5"],
+      ["초2-2", "곱셈구구 도입 / 뛴수", "D0~D3"],
+      ["초3-1", "덧뺄셈(세 자리)·나눗셈·분수·소수 도입", "C6~C7, D4·D5, E1~E5, G0~G3, H1~H2"],
+      ["초3-2", "두 자리 곱셈 / 나머지 / 동분모 분수", "D6, E3, G3"],
+      ["초4-1", "큰 수 / 곱셈·나눗셈 확장 / 대분수", "F0, D6, E6, G4"],
+      ["초4-2", "약수·배수 / 소수 계산 / 어림", "F1~F4, F6, H3~H5"],
+      ["초5-1", "자연수 혼합계산 / 약분·통분 / 분수 사칙", "F5, G5~G7"],
+      ["초5-2", "분수·소수 곱셈 / 소수 둘째 자리", "G7, H6"],
+      ["초6-1", "분수 나눗셈 / 소수 나눗셈 / 비와 비율", "G8, H6, H7"],
+      ["초6-2", "비례식·비례배분", "H7"],
+      ["중1", "소인수분해 / 정수·유리수 / 문자와 식 / 일차방정식", "I, J (유리수 확장 예정)"],
+    ];
+    const rows = GRADE.map((r, i) => `<tr><td><b>${r[0]}</b></td><td class="l">${r[1]}</td><td class="l" style="color:var(--sc);font-weight:500">${r[2]}</td></tr>`).join("");
+    box.innerHTML = `<table class="stdtable"><tr><th style="width:70px">학년·학기</th><th>주요 단원 (연산)</th><th style="width:200px">클루맵 단계·페이지</th></tr>${rows}</table>
+      <div class="judge" style="margin-top:12px"><b>사용법</b> &nbsp; 학생 학년을 찾아 해당 단계부터 진단 → 배치. 학교 진도 보충이 필요하면 그 학기 페이지를 바로 뽑아 쓰세요.<br>
+      <b>참고</b> &nbsp; 클루맵은 학년이 아니라 <b>실력 단계</b>로 배치합니다. 이 표는 교과서 연결용이며, 실제 시작 단계는 진단 배치고사로 정합니다.</div>`;
+    return paper;
+  }
+  if (items[0] && items[0].checklist) {
+    box.className = "items onecol";
+    const groups = Object.keys(STAGES).filter(s => s !== "진단" && s !== "미니테스트").map(s => {
+      const rows = STAGES[s].map(p => `<div class="row"><span class="bx"></span><span class="cd">${p[0]}</span><span>${p[1].replace(/ \(.*\)/, "").slice(0, 14)}</span></div>`).join("");
+      return `<div class="grp"><div class="gname">${s}단계 — ${(STAGE_TITLES[s] || "").split("(")[0]}</div>${rows}</div>`;
+    }).join("");
+    box.innerHTML = `<div style="font-size:12px;margin-bottom:8px">학생 이름: <b style="border-bottom:1px solid #999;padding:0 30px"></b> &nbsp; 시작일: ____년 __월 __일 &nbsp; 담당: ________</div>
+      <div class="chklist">${groups}</div>`;
+    return paper;
+  }
+  if (items[0] && items[0].report) {
+    box.className = "items onecol";
+    box.innerHTML = `<div class="report">
+      <div>학생 <span class="fld"></span> &nbsp; 학년 <span class="fld" style="min-width:50px"></span> &nbsp; 기간 <span class="fld" style="min-width:120px"></span> &nbsp; 담당 <span class="fld"></span></div>
+      <div class="sec"><b>이번 달 진도</b><br>
+        시작: <span class="fld"></span> 단계 <span class="fld" style="min-width:60px"></span> &nbsp;→&nbsp; 현재: <span class="fld"></span> 단계 <span class="fld" style="min-width:60px"></span><br>
+        완료한 워크지: <span class="fld" style="min-width:50px"></span> 장 &nbsp; 통과한 단원 테스트: <span class="fld" style="min-width:120px"></span></div>
+      <div class="sec"><b>속도와 정확도</b><br>
+        지난달 평균: <span class="fld" style="min-width:50px"></span>분 / 정답률 <span class="fld" style="min-width:40px"></span>% &nbsp;→&nbsp;
+        이번달: <span class="fld" style="min-width:50px"></span>분 / <span class="fld" style="min-width:40px"></span>%<br>
+        향상된 점: <span class="fld" style="min-width:400px"></span></div>
+      <div class="sec"><b>잘하는 부분 · 보완할 부분</b><br>
+        잘함: <span class="fld" style="min-width:420px"></span><br>
+        보완: <span class="fld" style="min-width:420px"></span></div>
+      <div class="sec"><b>다음 달 목표</b><br>
+        목표 단계: <span class="fld" style="min-width:80px"></span> &nbsp; 목표 시간: <span class="fld" style="min-width:60px"></span><br>
+        가정에서 도와주실 점: <span class="fld" style="min-width:340px"></span></div>
+      <div style="margin-top:12px;font-size:12px;color:#888">선생님 한마디<br>
+        <div style="border:1px solid #ccc;border-radius:8px;height:52px;margin-top:4px"></div></div>
+    </div>`;
+    return paper;
+  }
+  if (items[0] && items[0].stdtable) {
+    box.className = "items onecol";
+    const rows = STD_ROWS.map(r => `<tr><td><b>${r[0]}</b></td><td class="l">${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td><b>${r[4]}</b></td><td class="l">${r[5]}</td></tr>`).join("");
+    box.innerHTML = `<table class="stdtable"><tr><th>단계</th><th>내용</th><th>기준 문항</th><th>목표 시간</th><th>정답률</th><th>통과 판단 기준</th></tr>${rows}</table>
+      <div class="judge" style="margin-top:14px">
+        <b>운영 원칙</b> &nbsp;① 시간·정답률 <b>둘 다</b> 충족해야 통과 &nbsp;② 2회 연속 충족 시 다음 단계 &nbsp;③ 미달 시 같은 페이지 판번호만 바꿔 재시도<br>
+        <b>코칭 포인트</b> &nbsp;정답률은 높은데 느리면 → 숙달판 반복 / 빠른데 틀리면 → 수판으로 원리 재확인
+      </div>`;
+    return paper;
+  }
+  if (isCB) {
+    box.className = "items onecol";
+    const t = items[0].tasks;
+    // 마크 위치 → 색 매핑 (겹치면 나중 색이 위로)
+    let cells = "";
+    for (let n = 1; n <= 50; n++) {
+      const c = (n - 1) % 10;
+      let marks = "";
+      t.forEach(tk => { if (tk.marks.includes(n)) marks += `<span class="cbmark hide" style="background:${tk.color}"></span>`; });
+      const arrow = t.some(tk => tk.start === n) ? "" : "";
+      cells += `<div class="cell${(c === 4 || c === 5) ? " band" : ""}"><span class="ansn">${n}</span>${marks}</div>`;
+    }
+    const tasksHTML = t.map((tk, i) => `<div class="task"><span class="cbswatch" style="background:${tk.color}"></span>${tk.start}에서 출발 · ${tk.k} 뛴수 색칠</div>`).join("");
+    box.innerHTML = `<div class="colorboard"><div class="cbwrap"><div class="cbstart">▶</div><div class="cbgrid">${cells}</div></div><div class="cbtasks">${tasksHTML}</div></div>`;
+    return paper;
+  }
+  if (isGrid) {
+    box.classList.add("items"); box.classList.add("onecol");
+    const G = items[0].grid;
+    let cells = "";
+    for (let n = 1; n <= G; n++) {
+      const c = (n - 1) % 10;
+      const inner = items[0].blanks.has(n) ? `<span class="ansn">${n}</span>` : String(n);
+      cells += `<div class="cell${(c === 4 || c === 5) ? " band" : ""}">${inner}</div>`;
+    }
+    box.innerHTML = `<div class="grid100" style="grid-template-rows:repeat(${G/10},40px)">${cells}</div>`;
+    return paper;
+  }
+  box.classList.add("items");
+  box.classList.toggle("threecol", cols === 3);
+  box.classList.toggle("onecol", cols === 1);
+  items.forEach(it => {
+    const div = document.createElement("div");
+    div.className = "item";
+    if (it.trackNums) {
+      div.classList.add("trackonly");
+      div.innerHTML = trackHTML(it.cut, it.trackNums, true, it.clues);
+      box.appendChild(div);
+      return;
+    }
+    // 배수 나열 (100까지)
+    if (it.mul) {
+      const { k, list, given } = it.mul;
+      const cells = list.map((v, i) => i < given
+        ? `<div class="mc given">${v}</div>`
+        : `<div class="mc"><span class="av">${v}</span></div>`).join("");
+      div.className = "item";
+      div.innerHTML = `<div class="mulrow"><div class="mtitle"><b>${k}의 배수</b> — 100판 끝까지 모두 써요</div><div class="mulcells">${cells}</div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 자릿값 블록
+    if (it.pv) {
+      const { h, t: tt, o, show } = it.pv;
+      const col = (cls, n, cap) => `<div class="pvcol"><div class="blocks">${`<div class="${cls}"></div>`.repeat(n)}</div><div class="cap">${cap}</div></div>`;
+      const vis = show ? `<div class="pv">${col("h", h, "100")}${col("t", tt, "10")}${col("o", o, "1")}</div>` : "";
+      div.innerHTML = `<div class="story"><div class="qtext" style="font-size:15px">${it.t}
+        <div class="ansline">${vis}<span class="abox" style="min-width:78px"><span>${it.a}</span></span></div></div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 등분할
+    if (it.part) {
+      const { a, b, q } = it.part;
+      div.innerHTML = `<div class="story"><div class="qtext" style="font-size:15px">${it.t}
+        <div class="ansline"><div class="dots">${"<i></i>".repeat(a)}</div><span style="font-size:16px;color:#888">→</span>
+        <div class="parts">${Array.from({length: b}, () => `<div class="part">${"<i></i>".repeat(q)}</div>`).join("")}</div>
+        <span class="abox"><span>${it.a}</span></span></div></div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 구슬 모으기·가르기
+    if (it.beads) {
+      const mk = (arr, blank) => arr.map(n => `<div class="bgrp${blank ? " blank" : ""}">${"<i></i>".repeat(n)}</div>`).join('<span style="font-size:14px;color:#888">+</span>');
+      const isMoa = it.beads.op === "모으기";
+      div.innerHTML = `<div class="story"><div class="qtext" style="font-size:14px">${it.t}
+        <div class="ansline"><div class="beads">${mk(it.beads.left, false)}
+        <span style="font-size:16px;color:#888">→</span>${mk(it.beads.right, true)}</div>
+        <span class="abox"><span>${it.a}</span></span></div></div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 소수 트랙
+    if (it.dec) {
+      const cells = [];
+      for (let u = 0; u < it.dec.units; u++) for (let i = 0; i < 10; i++) {
+        const filled = !it.dec.blank && (u * 10 + i) < it.dec.fill;
+        const ansFill = it.dec.blank && (u * 10 + i) < it.dec.fill;
+        cells.push(`<div class="${filled ? "f" : ""}${ansFill ? " ansfill" : ""}${i === 9 ? " half" : ""}"></div>`);
+      }
+      div.innerHTML = `<div class="story"><div class="qtext" style="font-size:14px">${it.t}
+        <div class="ansline"><div class="dectrack" style="grid-template-columns:repeat(10,17px)">${cells.join("")}</div>
+        <span class="lbl">=</span><span class="abox"><span>${it.a}</span></span></div></div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 정수 수직선
+    if (it.numline) {
+      const min = -10, max = 10, W = 260;
+      const pos = v => ((v - min) / (max - min)) * W;
+      let ticks = "";
+      for (let v = min; v <= max; v += 2) ticks += `<b style="left:${pos(v)}px"></b><s style="left:${pos(v)}px">${v < 0 ? "−" + (-v) : v}</s>`;
+      div.innerHTML = `<div class="story"><div class="qtext" style="font-size:15px">${it.t} = <span class="abox"><span>${it.a}</span></span>
+        <div class="ansline"><div class="numline"><div class="ax"></div>${ticks}
+        <em style="left:${pos(it.numline.from)}px;background:#5C9DED"></em></div></div></div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 혼합계산 — 먼저 계산할 곳 표시
+    if (it.order) {
+      const { pre, first, post } = it.order;
+      div.innerHTML = `<span class="eq">${pre}<span class="ordmark">${first}</span><span class="ordnum">①</span>${post} =
+        <span class="abox"><span>${it.a}</span></span><span class="orderhint">밑줄부터!</span></span>`;
+      box.appendChild(div);
+      return;
+    }
+    // 나눗셈 + 검산
+    if (it.chk) {
+      const { a, b, q } = it.chk;
+      div.innerHTML = `<div class="chkrow"><div class="line1">${a}÷${b} =
+        <span class="abox"><span>${q}</span></span></div>
+        <div class="line2">검산: <span class="minibox"></span> × ${b} = ${a}</div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 등분 묶음 그림
+    if (it.share) {
+      const { a, b, q } = it.share;
+      const dots = `<div class="dots">${"<i></i>".repeat(a)}</div>`;
+      const grps = `<div class="groups">${Array.from({length: b}, () => `<div class="grp">${"<i></i>".repeat(q)}</div>`).join("")}</div>`;
+      div.innerHTML = `<div class="story"><div class="qtext" style="font-size:14px">${it.t}
+        <div class="ansline">${dots}<span style="font-size:16px;color:#888">→</span>${grps}
+        <span class="lbl">한 명이</span><span class="abox"><span>${it.a}</span></span></div></div></div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 문장제
+    if (it.story) {
+      const tr = it.track ? trackHTML(it.cut, it.track) : "";
+      div.innerHTML = `<div class="story"><div class="qtext">${it.story}
+        <div class="ansline"><span class="lbl">식</span><span class="sikline"><span>${it.sik}</span></span>
+        <span class="lbl">답</span><span class="abox"><span>${it.a}</span></span></div></div>${tr}</div>`;
+      box.appendChild(div);
+      return;
+    }
+    // 분수 막대
+    if (it.bar || it.bars) {
+      const mk = b => `<div class="fbar">` + Array.from({length: b.d}, (_, i) =>
+        `<div class="${b.fill && i < b.k ? "on" : (!b.fill && i < b.k ? "ansfill" : "")}"></div>`).join("") + `</div>`;
+      const g0 = it.bars ? `<div class="barpair">${it.bars.map(mk).join("")}</div>` : mk(it.bar);
+      const q = it.t ? `<span class="eq" style="font-size:17px">${it.t}</span>` : "";
+      const abox = `<span class="abox"><span>${it.a}</span></span>`;
+      div.classList.add("barrow");
+      div.innerHTML = `<div class="barwrap">${g0}${q}${abox}</div>`;
+      box.appendChild(div);
+      return;
+    }
+    const tagHTML = it.tag ? `<span class="tag">${it.tag}</span>` : "";
+    const tr = range ? trackHTML(it.cut, range) : "";
+    if (tr && cols === 1 && !it.twobox) div.classList.add("trackrow");
+    // 몫 … 나머지 두 칸
+    if (it.twobox) {
+      div.classList.add("tworow");
+      div.innerHTML = `${tagHTML}${tr}<span class="eq2">${it.t} = <span class="abox"><span>${it.q}</span></span>
+        <span style="margin:0 5px;color:#888;font-size:13px">…</span><span class="abox"><span>${it.r}</span></span></span>`;
+      box.appendChild(div);
+      return;
+    }
+    const tstr = String(it.t);
+    const eq = tstr.includes("□")
+      ? `<span class="eq">${tstr.replace("□", `<span class="abox"><span>${it.a}</span></span>`)}</span>`
+      : `<span class="eq">${tstr}${/[=:?!요기]$|우면$|하면$|개수$|공배수$|공약수$|배수$|칸\?$| $/.test(tstr.trim()) || tstr.endsWith("=") || tstr.endsWith(": ") ? " " : " = "}<span class="abox"><span>${it.a}</span></span></span>`;
+    div.innerHTML = tagHTML + tr + eq;
+    box.appendChild(div);
+  });
+  // 미니테스트: 합격선·판정란
+  if (st === "미니테스트") {
+    const key = code.replace("테스트-", "");
+    const [q, t, pass] = UNIT_STD[key] || ["12문항", "8분", "10개"];
+    const j = document.createElement("div");
+    j.className = "judge";
+    j.innerHTML = `<b>합격 기준</b> &nbsp; ${q} 중 <b>${pass} 이상</b> · 제한 시간 <b>${t}</b> &nbsp;|&nbsp; 미달 시 같은 단계 숙달판 반복 후 재응시<br>
+      기록) 맞은 개수 ____ / ${items.length} &nbsp;&nbsp; 걸린 시간 ____분 ____초 &nbsp;&nbsp; 판정 <b>합격 / 재도전</b> &nbsp;&nbsp; 담당 ______ &nbsp;&nbsp; 날짜 ______`;
+    paper.querySelector(".itemwrap").after(j);
+  }
+  // 진단지: 판정 기준 안내
+  if (st === "진단" && code.startsWith("진단")) {
+    const j = document.createElement("div");
+    j.className = "judge";
+    const guide = {
+      "진단-1": "판정) K·A 문항부터 막히면 <b>K단계</b> 시작 · A는 되고 B에서 막히면 <b>B단계</b> · 전부 맞으면 진단②로",
+      "진단-2": "판정) C 앞부분에서 막히면 <b>C단계</b> · C는 되고 D에서 막히면 <b>D단계</b> · E까지 되면 진단③으로",
+      "진단-3": "판정) F에서 막히면 <b>F단계</b> · G(분수)에서 막히면 <b>G단계</b> · H·I까지 맞으면 <b>중등 준비 완료</b>",
+    }[code];
+    j.innerHTML = `${guide}<br>기록) 맞은 개수 ____ / ${items.length} &nbsp;&nbsp; 걸린 시간 ____분 &nbsp;&nbsp; 판정 단계 ______ &nbsp;&nbsp; 담당 ______`;
+    paper.querySelector(".itemwrap").after(j);
+  }
+  // QR (그 판의 정답)
+  const qrOn = document.getElementById("chkQR") && document.getElementById("chkQR").checked;
+  const qslot = paper.querySelector(".qrslot");
+  if (qrOn && qslot && !isCB && !isGrid && !(items[0] && items[0].stdtable)) {
+    const ansList = items.map((it, i) => {
+      let a = it.a;
+      if (it.twobox) a = `${it.q}…${it.r}`;
+      if (it.sik) a = it.sik;
+      if (a === undefined || a === "") a = "-";
+      return `${i + 1}) ${String(a).replace(/<[^>]*>/g, "")}`;
+    }).join("  ");
+    const text = `클루맵 연산 ${code} (${seed}판) 정답\n${ansList}`;
+    try {
+      const m = QR.encode(text);
+      const n = m.length, px = 2, pad = 2;
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = (n + pad * 2) * px;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = "#000";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+        if (m[r][c]) ctx.fillRect((c + pad) * px, (r + pad) * px, px, px);
+      qslot.className = "qrbox";
+      qslot.appendChild(cv);
+      const lab = document.createElement("div");
+      lab.className = "qrlabel";
+      lab.innerHTML = `채점용 QR<br>${code} · ${seed}판`;
+      qslot.appendChild(lab);
+    } catch (e) { qslot.remove(); }
+  } else if (qslot) qslot.remove();
+  return paper;
+}
+
+function build() {
+  const st = selStage.value, pi = +selPage.value;
+  const seed0 = +document.getElementById("inSeed").value;
+  const copies = +document.getElementById("selCopies").value;
+  const duplex = document.getElementById("chkDuplex").checked;
+  const color = (colorOv.stages && colorOv.stages[st]) || SC[st];
+  document.documentElement.style.setProperty("--sc", color);
+  document.documentElement.style.setProperty("--tb", color + "77");
+  if (!colorOv.band) document.documentElement.style.setProperty("--band", mixW(color, .68)); // 색띠 = 단계색 흐린 톤
+  const wrap = document.getElementById("pages");
+  wrap.innerHTML = "";
+  const totalPages = duplex ? copies * 2 : copies;
+  for (let c = 0; c < totalPages; c++) wrap.appendChild(makePaper(st, pi, seed0 + c));
+}
+function newSet() { // 새 문제 = 다음 판으로 자동 증가
+  const el = document.getElementById("inSeed");
+  el.value = (+el.value % 999) + 1;
+  build();
+}
+document.getElementById("selCopies").addEventListener("change", build);
+document.getElementById("inSeed").addEventListener("input", build);
+// ===== 색상 설계 (디자인팀) =====
+const COLOR_KEY = "cluemap_gen_colors_v1";
+let colorOv = {};
+try { colorOv = JSON.parse(localStorage.getItem(COLOR_KEY) || "{}"); } catch (e) { colorOv = {}; }
+const mixW = (hex, p) => { // 흰색과 혼합 (파스텔)
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = c => Math.round(c + (255 - c) * p).toString(16).padStart(2, "0");
+  return "#" + f(r) + f(g) + f(b);
+};
+const THEMES = {
+  basic: () => ({ stages: {}, band: null, abox: "#9A9A9A" }),
+  pastel: () => { const s = {}; Object.keys(SC).forEach(k => s[k] = mixW(SC[k], .45)); return { stages: s, band: null, abox: "#ADADAD" }; },
+  vivid: () => { const s = { K:"#FF4D8D", A:"#FF1E2D", B:"#FF7A00", C:"#FFC400", D:"#00B050", E:"#0078FF", F:"#3230C8", G:"#9B30FF", G8:"#9B30FF", H:"#D6157E", I:"#2F2F5A" }; return { stages: s, band: null, abox: "#555555" }; },
+  ink: () => { const s = {}; Object.keys(SC).forEach(k => s[k] = "#666666"); return { stages: s, band: "#E8E8E8", abox: "#888888" }; },
+};
+function applyTheme() {
+  const t = document.getElementById("dTheme").value;
+  const th = THEMES[t]();
+  colorOv.theme = t; colorOv.stages = th.stages; colorOv.abox = th.abox;
+  if (th.band) { colorOv.band = th.band; document.getElementById("cBand").value = th.band; }
+  else { delete colorOv.band; }
+  document.getElementById("cAbox").value = th.abox;
+  const st = selStage.value;
+  document.getElementById("cStage").value = colorOv.stages[st] || SC[st];
+  applyColorOv(); build();
+}
+function applyColorOv() {
+  const r = document.documentElement.style;
+  if (colorOv.band) r.setProperty("--band", colorOv.band); else r.removeProperty("--band");
+  if (colorOv.abox) r.setProperty("--abox", colorOv.abox); else r.removeProperty("--abox");
+  const d = colorOv.design || {};
+  if (d.size) { r.setProperty("--eqsize", d.size + "px"); r.setProperty("--boxw", (+d.size * 2.6 | 0) + "px"); } else { r.removeProperty("--eqsize"); r.removeProperty("--boxw"); }
+  if (d.font) r.setProperty("--wfont", `"${d.font}"`); else r.removeProperty("--wfont");
+  r.setProperty("--boxr", d.box === "round" ? "14px" : d.box === "rect" ? "2px" : "10px");
+  document.body.classList.toggle("box-line", d.box === "line");
+}
+function togglePanel() {
+  const p = document.getElementById("colorPanel");
+  const show = p.style.display === "none";
+  p.style.display = show ? "flex" : "none";
+  if (show) {
+    const st = selStage.value;
+    document.getElementById("cStage").value = (colorOv.stages && colorOv.stages[st]) || SC[st];
+    document.getElementById("cBand").value = colorOv.band || mixW(((colorOv.stages && colorOv.stages[st]) || SC[st]), .68);
+    if (colorOv.abox) document.getElementById("cAbox").value = colorOv.abox;
+    if (colorOv.theme) document.getElementById("dTheme").value = colorOv.theme;
+    const d = colorOv.design || {};
+    if (d.size) document.getElementById("dSize").value = d.size;
+    if (d.box) document.getElementById("dBox").value = d.box;
+    if (d.font) document.getElementById("dFont").value = d.font;
+  }
+}
+function saveColors() {
+  const st = selStage.value;
+  colorOv.stages = colorOv.stages || {};
+  colorOv.stages[st] = document.getElementById("cStage").value;
+  const bandPick = document.getElementById("cBand").value.toUpperCase();
+  const auto = mixW(((colorOv.stages && colorOv.stages[st]) || SC[st]), .68).toUpperCase();
+  if (bandPick !== auto) colorOv.band = bandPick; // 직접 고른 경우만 고정, 아니면 단계색 연동
+  colorOv.abox = document.getElementById("cAbox").value;
+  colorOv.design = {
+    size: document.getElementById("dSize").value,
+    box: document.getElementById("dBox").value,
+    font: document.getElementById("dFont").value,
+  };
+  localStorage.setItem(COLOR_KEY, JSON.stringify(colorOv));
+  applyColorOv(); build();
+}
+function copyColors() {
+  const out = { 테마: colorOv.theme || "basic", 단계색: Object.assign({}, SC, colorOv.stages || {}), 색띠: colorOv.band || "#E3F0D8", 답상자: colorOv.abox || "#8C8C8C", 디자인: colorOv.design || {} };
+  navigator.clipboard.writeText(JSON.stringify(out, null, 2)).then(() => alert("색상값이 복사되었습니다. 디자인팀/개발에 전달하세요."));
+}
+function resetColors() {
+  localStorage.removeItem(COLOR_KEY); colorOv = {};
+  ["--band","--abox","--eqsize","--boxw","--wfont","--boxr"].forEach(v => document.documentElement.style.removeProperty(v));
+  document.body.classList.remove("box-line");
+  document.getElementById("dTheme").value = "basic";
+  build();
+}
+function printAs(teacher) {
+  build(); // 인쇄 직전, 현재 선택(단계·페이지·판 번호·장수)과 화면을 정확히 일치시킴
+  document.body.classList.toggle("teacher", teacher);
+  window.print();
+  document.body.classList.remove("teacher");
+}
+applyColorOv();
+build();
+</script>
+</body>
+</html>

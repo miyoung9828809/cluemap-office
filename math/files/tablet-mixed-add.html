@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Clumap Mixed Addition P5",
+  "schemaVersion": 1,
+  "description": "CLUMAP 대분수의 덧셈(문제 5) 자동채점 인터랙티브 — 2 3/7 + 3 5/7. 학생이 대분수로 답 입력(자연수·분자·분모), 확인 시 자동채점(값+대분수 정형 검사). 오답 시 오답 진단과 함께 두 가지 방법(①자연수·분수 부분끼리 ②가분수로 변환)의 색상 풀이가 칸막이 표로 등장. 업로드 디자인 수정본 재현: 글자 검정·색은 칸 배경·주어진=풀이 색 통일.",
+  "mcpTools": [],
+  "mcpServerNames": []
+}
+</script>
+<html lang="ko">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLUMAP · 대분수의 덧셈 (문제 5) 자동채점</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif; color:#222; background:#eef2f6; padding:22px 14px 44px; }
+  .wrap{ max-width:900px; margin:0 auto; }
+  :root{
+    --cardbd:#b9c4d0; --title:#33465a; --muted:#8497a6;
+    --c-first:#fadfe0;  --c-second:#fbe6cf; --c-nat:#fdf3cd; --c-frac:#e2f3e0;
+    --c-union:#dcebf8;  --c-improper:#e9e2f4; --line:#b3bece;
+  }
+
+  /* fractions & mixed numbers — 글자는 무조건 검정 */
+  .frac{ display:inline-flex; flex-direction:column; text-align:center; vertical-align:middle; margin:0 2px; line-height:1.05; color:#222; }
+  .frac .num{ border-bottom:2.2px solid #222; padding:0 5px; }
+  .frac .den{ padding:0 5px; }
+  .mixed{ display:inline-flex; align-items:center; gap:4px; font-size:20px; font-weight:700; color:#222; }
+  .mixed .w{ font-size:24px; }
+
+  .card{ border:1.6px solid var(--cardbd); border-radius:16px; background:#fff; box-shadow:0 3px 12px rgba(40,60,80,.08); overflow:hidden; }
+  .head{ position:relative; padding:14px 22px 16px; background:#f5f8fb; display:flex; justify-content:space-between; align-items:center; }
+  .head::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:6px;
+    background:linear-gradient(90deg,var(--c-first) 0 18%,var(--c-second) 18% 38%,var(--c-nat) 38% 58%,var(--c-frac) 58% 80%,var(--c-union) 80% 100%); }
+  .head .t{ font-size:16px; font-weight:800; color:var(--title); }
+  .head .pg{ font-size:12px; font-weight:700; color:var(--muted); }
+
+  .row{ display:flex; border-top:1px solid #e6ecf2; }
+  .row:first-of-type{ border-top:none; }
+  .rlabel{ flex:0 0 92px; background:#f6f8fb; display:flex; align-items:center; justify-content:center;
+           font-weight:800; color:#5a6d7e; font-size:14.5px; border-right:1px solid #e6ecf2; }
+  .rbody{ flex:1; padding:12px 18px; display:flex; align-items:center; }
+
+  /* 주어진 표 */
+  .given{ width:100%; border-collapse:collapse; }
+  .given td{ border:1.4px solid var(--line); padding:12px 16px; }
+  .given .lab{ width:150px; background:#fafbfc; font-size:13.5px; font-weight:700; color:#4a5b6a; }
+  .given .val{ font-size:20px; text-align:center; }
+  .g-first{ background:var(--c-first); } .g-second{ background:var(--c-second); }
+
+  .show{ font-size:22px; font-weight:700; display:flex; align-items:center; gap:6px; }
+  .op{ margin:0 8px; color:#555; }
+
+  /* 답 입력 (표시의 □) */
+  .ansin{ display:inline-flex; align-items:center; gap:5px; border:1.8px solid var(--cardbd); border-radius:10px; padding:6px 10px; background:#fff; }
+  .ansin input{ width:40px; height:36px; text-align:center; font-size:20px; font-weight:800; color:#222; border:1.6px solid #c2cedb; border-radius:7px; font-family:inherit; outline:none; }
+  .ansin .wbox{ width:44px; }
+  .ansin .ff{ display:inline-flex; flex-direction:column; gap:3px; }
+  .ansin.ok{ border-color:#8bd6ab; background:#eafaf0; } .ansin.no{ border-color:#9aa7b5; background:#eef1f5; }
+
+  .center{ text-align:center; }
+  .btn{ border:none; border-radius:11px; padding:11px 24px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .btn.go{ color:#fff; background:linear-gradient(135deg,#ff8a5c,#ff5a7a); box-shadow:0 3px 8px rgba(255,90,122,.3); }
+  .btn.re{ color:#5a6d7e; background:#eef2f6; border:1.5px solid #d3dbe3; margin-left:8px; }
+  .result{ text-align:center; font-size:16px; font-weight:800; margin:12px 0 2px; }
+  .result.good{ color:#2e9e5b; } .result.bad{ color:#5b6b7b; }
+  .diag{ display:none; margin:8px 18px 0; border-radius:12px; padding:11px 15px; font-size:13.5px; font-weight:700;
+         background:#eef1f5; border:1.5px solid #cbd5e1; color:#43536a; }
+  .diag .sub{ display:block; font-size:12.5px; font-weight:600; color:#6b7a8b; margin-top:3px; }
+
+  /* 풀이 (틀리면 등장) */
+  .solve-wrap{ display:none; }
+  .method{ margin:6px 0 4px; display:flex; align-items:center; gap:9px; }
+  .badge{ width:26px; height:26px; border-radius:50%; color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .b1{ background:#5a9bd4; } .b2{ background:#9a7fc9; }
+  .method .mt{ font-size:14px; font-weight:800; color:#3a4b5a; }
+
+  .steps{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 6px; margin:8px 0 14px; padding-left:36px; }
+  .sc{ border:1.5px solid var(--line); border-radius:8px; padding:9px 13px; font-size:19px; text-align:center; }
+  .f{ background:var(--c-first); } .s{ background:var(--c-second); } .na{ background:var(--c-nat); }
+  .fr{ background:var(--c-frac); } .un{ background:var(--c-union); } .im{ background:var(--c-improper); } .pl{ background:#fff; }
+  .opc{ width:30px; height:30px; border-radius:50%; border:1.5px solid var(--cardbd); background:#fff;
+        display:flex; align-items:center; justify-content:center; font-size:15px; color:#5a6d7e; font-weight:700; flex:0 0 auto; }
+  .side{ font-size:13px; color:#6b7a8b; font-weight:700; }
+  .gap{ flex-basis:100%; height:0; }
+
+  /* 정답 */
+  .answer{ display:flex; align-items:center; gap:16px; }
+  .answer .cap{ font-size:14px; color:var(--muted); font-weight:700; }
+  .ansbox{ border:2px solid #7a8699; border-radius:14px; padding:8px 26px; margin-left:auto; }
+
+  .foot{ display:flex; justify-content:space-between; font-size:11.5px; color:#a7b4c1; margin-top:14px; padding:0 4px; }
+  .foot b{ color:var(--muted); }
+  svg text{ font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head"><span class="t">문제 5 · 대분수의 덧셈을 두 가지 방법으로 계산하기</span><span class="pg">교재 7쪽</span></div>
+
+    <!-- 주어진 -->
+    <div class="row">
+      <div class="rlabel">주어진</div>
+      <div class="rbody">
+        <table class="given">
+          <tr><td class="lab">첫 번째 대분수</td><td class="val g-first"><span class="mixed"><span class="w">2</span><span class="frac"><span class="num">3</span><span class="den">7</span></span></span></td></tr>
+          <tr><td class="lab">두 번째 대분수</td><td class="val g-second"><span class="mixed"><span class="w">3</span><span class="frac"><span class="num">5</span><span class="den">7</span></span></span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 구하기 -->
+    <div class="row">
+      <div class="rlabel">구하기</div>
+      <div class="rbody"><span style="font-size:15px;">두 대분수의 합을 구하세요. (대분수로 답하기)</span></div>
+    </div>
+
+    <!-- 표시 : 답 입력 -->
+    <div class="row">
+      <div class="rlabel">표시</div>
+      <div class="rbody" style="display:block;">
+        <div class="show" style="justify-content:center;">
+          <span class="mixed"><span class="w">2</span><span class="frac"><span class="num">3</span><span class="den">7</span></span></span>
+          <span class="op">+</span>
+          <span class="mixed"><span class="w">3</span><span class="frac"><span class="num">5</span><span class="den">7</span></span></span>
+          <span class="op">=</span>
+          <span class="ansin" id="ansin">
+            <input class="wbox" id="aw" inputmode="numeric" autocomplete="off">
+            <span class="ff"><input id="an" inputmode="numeric" autocomplete="off"><input id="ad" inputmode="numeric" autocomplete="off"></span>
+          </span>
+        </div>
+        <div class="center" style="margin-top:14px;">
+          <button class="btn go" onclick="check()">확인</button>
+          <button class="btn re" onclick="resetAll()">다시 풀기</button>
+        </div>
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+
+    <div class="diag" id="diag"></div>
+
+    <!-- 풀이 (틀리면 등장) -->
+    <div class="row solve-wrap" id="solve">
+      <div class="rlabel">풀이</div>
+      <div class="rbody" style="display:block;">
+
+        <!-- 방법 1 -->
+        <div class="method"><span class="badge b1">1</span><span class="mt">자연수 부분끼리, 분수 부분끼리 더하기</span></div>
+        <div class="steps">
+          <div class="sc f"><span class="mixed"><span class="w">2</span><span class="frac"><span class="num">3</span><span class="den">7</span></span></span></div>
+          <div class="opc">+</div>
+          <div class="sc s"><span class="mixed"><span class="w">3</span><span class="frac"><span class="num">5</span><span class="den">7</span></span></span></div>
+          <div class="opc">→</div>
+          <span class="side">부분끼리 나누기</span>
+          <div class="gap"></div>
+          <div class="sc f">2</div><div class="opc">+</div><div class="sc s">3</div><div class="opc">=</div><div class="sc na">5</div>
+          <span style="width:14px;"></span>
+          <div class="sc f"><span class="frac"><span class="num">3</span><span class="den">7</span></span></div><div class="opc">+</div>
+          <div class="sc s"><span class="frac"><span class="num">5</span><span class="den">7</span></span></div><div class="opc">=</div>
+          <div class="sc fr"><span class="frac"><span class="num">8</span><span class="den">7</span></span></div>
+          <div class="gap"></div>
+          <div class="sc na">5</div><div class="opc">+</div>
+          <div class="sc fr"><span class="frac"><span class="num">8</span><span class="den">7</span></span></div><div class="opc">=</div>
+          <div class="sc un">5 + <span class="frac"><span class="num">1</span><span class="den">7</span></span></div><div class="opc">=</div>
+          <div class="sc pl"><span class="mixed"><span class="w">6</span><span class="frac"><span class="num">1</span><span class="den">7</span></span></span></div>
+        </div>
+
+        <!-- 방법 2 -->
+        <div class="method"><span class="badge b2">2</span><span class="mt">대분수를 가분수로 바꾸어 더하기</span></div>
+        <div class="steps">
+          <div class="sc f"><span class="mixed"><span class="w">2</span><span class="frac"><span class="num">3</span><span class="den">7</span></span></span></div>
+          <div class="opc">→</div>
+          <div class="sc na"><span class="frac"><span class="num">17</span><span class="den">7</span></span></div>
+          <span style="width:14px;"></span>
+          <div class="sc s"><span class="mixed"><span class="w">3</span><span class="frac"><span class="num">5</span><span class="den">7</span></span></span></div>
+          <div class="opc">→</div>
+          <div class="sc fr"><span class="frac"><span class="num">26</span><span class="den">7</span></span></div>
+          <div class="gap"></div>
+          <div class="sc na"><span class="frac"><span class="num">17</span><span class="den">7</span></span></div><div class="opc">+</div>
+          <div class="sc fr"><span class="frac"><span class="num">26</span><span class="den">7</span></span></div><div class="opc">=</div>
+          <div class="sc un"><span class="frac"><span class="num">43</span><span class="den">7</span></span></div><div class="opc">→</div>
+          <div class="sc im">6 + <span class="frac"><span class="num">1</span><span class="den">7</span></span></div><div class="opc">=</div>
+          <div class="sc pl"><span class="mixed"><span class="w">6</span><span class="frac"><span class="num">1</span><span class="den">7</span></span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 정답 -->
+    <div class="row solve-wrap" id="ansrow">
+      <div class="rlabel">정답</div>
+      <div class="rbody">
+        <div class="answer" style="width:100%;">
+          <span class="cap">두 가지 방법의 계산 결과</span>
+          <div class="ansbox"><span class="mixed"><span class="w">6</span><span class="frac"><span class="num">1</span><span class="den">7</span></span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>CLUMAP RAINBOW</b> · 대분수의 덧셈 · 자동채점</span><span>글자 검정 · 색은 칸 · 풀이 칸막이</span></div>
+</div>
+
+<script>
+  // 정답: 6 1/7  (값 = 43/7)
+  function check(){
+    const w = parseInt(document.getElementById('aw').value,10);
+    const n = parseInt(document.getElementById('an').value,10);
+    const d = parseInt(document.getElementById('ad').value,10);
+    const box = document.getElementById('ansin');
+    const result = document.getElementById('result');
+    const diag = document.getElementById('diag');
+    box.classList.remove('ok','no');
+
+    if (isNaN(w)||isNaN(n)||isNaN(d)){
+      showWrong('세 칸을 모두 채워요.', '왼쪽은 자연수, 오른쪽 위·아래는 분자·분모예요.'); return;
+    }
+    const val = w + (d!==0 ? n/d : NaN);           // 학생 답의 값
+    const proper = (n < d);                         // 대분수: 분수 부분 < 1
+    const correct = d>0 && proper && Math.abs(val - 43/7) < 1e-9;
+
+    if (correct){
+      box.classList.add('ok');
+      result.className='result good';
+      result.textContent='⭕ 정답! 6과 7분의 1, 잘했어요 🎉';
+      diag.style.display='none';
+      reveal();
+      return;
+    }
+    // 오답 진단
+    box.classList.add('no');
+    let msg='계산을 다시 해봐요.', sub='자연수는 자연수끼리, 분수는 분수끼리 더해요.';
+    if (d!==7){ msg='분모를 확인해요.'; sub='분모는 7 그대로예요. 분모끼리 더하지 않아요.'; }
+    else if (w===5 && n===8){ msg='분수 부분을 대분수로 바꿔요.'; sub='8/7 = 1과 1/7 이므로 5 + 1과 1/7 = 6과 1/7 이에요.'; }
+    else if (w===6 && n>=7){ msg='분수 부분이 1보다 커요.'; sub='분자가 분모보다 작아지도록 자연수로 올려요.'; }
+    showWrong(msg, sub);
+  }
+
+  function showWrong(msg, sub){
+    const result = document.getElementById('result');
+    const diag = document.getElementById('diag');
+    result.className='result bad';
+    result.textContent='조금 아쉬워요. 아래 두 가지 방법을 보고 다시!';
+    diag.style.display='block';
+    diag.innerHTML = '🧮 '+msg+'<span class="sub">'+sub+'</span>';
+    reveal();
+  }
+  function reveal(){
+    document.getElementById('solve').style.display='flex';
+    document.getElementById('ansrow').style.display='flex';
+  }
+  function resetAll(){
+    ['aw','an','ad'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('ansin').classList.remove('ok','no');
+    document.getElementById('result').textContent='';
+    document.getElementById('diag').style.display='none';
+    document.getElementById('solve').style.display='none';
+    document.getElementById('ansrow').style.display='none';
+    document.getElementById('aw').focus();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Clumap Rainbow Fraction Sub",
+  "schemaVersion": 1,
+  "description": "CLUMAP RAINBOW 진분수의 뺄셈 — 개념/예제 + 자동채점 연습(문항 4개). 답 입력 후 '채점하기'로 즉시 채점, 오답 정답 표시, 다시 풀기 지원. 엔진(정답·채점 로직)과 파스텔 무지개 스킨을 분리한 템플릿 샘플.",
+  "mcpTools": [],
+  "mcpServerNames": []
+}
+</script>
+<html lang="ko">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLUMAP RAINBOW · 진분수의 뺄셈 (자동채점)</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif; color:#2b3a48;
+        background:#eef2f6; padding:22px 14px 40px; }
+  .wrap{ max-width:820px; margin:0 auto; }
+
+  :root{
+    --pink:#fbe0e5; --pinkb:#f0c3cc; --peach:#fde7d0; --peachb:#f4d0a8;
+    --yellow:#fdf4cd; --yellowb:#efe19c; --mint:#dcf3e6; --sky:#d8ecf9;
+    --labelbg:#f6f8fb; --cardbd:#c2cedb; --headbg:#f5f8fb; --title:#33465a; --tag:#8fa3b4;
+  }
+
+  .frac{ display:inline-flex; flex-direction:column; text-align:center; vertical-align:middle; margin:0 3px; line-height:1.06; }
+  .frac .num{ border-bottom:2.2px solid currentColor; padding:0 5px; }
+  .frac .den{ padding:0 5px; }
+
+  .card{ border:1.5px solid var(--cardbd); border-radius:14px; overflow:hidden;
+         margin-bottom:14px; box-shadow:0 2px 8px rgba(40,60,80,.07); background:#fff; }
+  .card-head{ position:relative; display:flex; justify-content:space-between; align-items:center;
+              padding:11px 18px 13px; background:var(--headbg); }
+  .card-head::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:5px;
+      background:linear-gradient(90deg,var(--pink) 0 20%,var(--peach) 20% 42%,var(--yellow) 42% 64%,var(--mint) 64% 84%,var(--sky) 84% 100%); }
+  .card-title{ font-size:16px; font-weight:800; color:var(--title); }
+  .card-tag{ font-size:12px; font-weight:700; color:var(--tag); }
+
+  .row{ display:flex; border-top:1px solid #e6ecf2; }
+  .row:first-of-type{ border-top:none; }
+  .rlabel{ flex:0 0 84px; background:var(--labelbg); display:flex; align-items:center; justify-content:center;
+           font-weight:800; color:#5a6d7e; font-size:14px; border-right:1px solid #e6ecf2; }
+  .rbody{ flex:1; padding:12px 16px; display:flex; align-items:center; }
+
+  .steps{ display:flex; align-items:center; width:100%; justify-content:center; }
+  .cell{ flex:1; text-align:center; padding:11px 6px; border-radius:8px; font-size:19px; border:1.5px solid transparent; }
+  .cell.pink{ background:var(--pink); border-color:var(--pinkb);} .cell.peach{ background:var(--peach); border-color:var(--peachb);}
+  .cell.yellow{ background:var(--yellow); border-color:var(--yellowb);} .cell.plain{ background:#fff; border-color:#e2e8ef;}
+  .cell.q{ font-size:23px; font-weight:800; color:#9aa9b6;}
+  .opc{ flex:0 0 auto; width:32px; height:32px; margin:0 -7px; z-index:3; border-radius:50%;
+        border:1.6px solid var(--cardbd); background:#fff; display:flex; align-items:center; justify-content:center;
+        font-size:16px; color:#647688; font-weight:700; }
+  .sent{ font-size:15px; color:#3a4b5a; } .note{ font-size:13.5px; color:#8496a6; }
+
+  /* interactive practice */
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; width:100%; }
+  .qi{ display:flex; align-items:center; font-size:18px; background:#fff; border:1.5px solid #e2e8ef;
+       border-radius:9px; padding:9px 14px; gap:2px; }
+  .qn{ font-weight:800; margin-right:8px; font-size:14px; }
+  .c1{color:#d76d84;} .c2{color:#d89049;} .c3{color:#4faa72;} .c4{color:#4f95c4;}
+
+  .fi{ display:inline-flex; flex-direction:column; align-items:center; margin-left:6px; vertical-align:middle;
+       padding:3px 5px; border-radius:8px; border:1.5px solid transparent; transition:.15s; }
+  .fi input{ width:40px; height:28px; text-align:center; font-size:16px; font-weight:700; color:#33465a;
+             border:1.5px solid #c2cedb; border-radius:6px; font-family:inherit; outline:none; }
+  .fi input:focus{ border-color:#4f95c4; box-shadow:0 0 0 2px #d8ecf9; }
+  .fi .fline{ width:44px; border-top:2px solid #33465a; margin:3px 0; }
+  .fi.ok{ background:#e7f7ee; border-color:#8bd6ab; }
+  .fi.no{ background:#fdeaee; border-color:#f2b3c0; }
+  .mark{ font-size:20px; margin-left:8px; font-weight:800; }
+  .sol{ display:none; margin-left:10px; font-size:13px; color:#e05a7a; font-weight:700; }
+
+  .barwrap{ display:flex; align-items:center; gap:14px; margin-top:14px; padding:0 2px; }
+  .btn{ border:none; border-radius:10px; padding:11px 22px; font-size:15px; font-weight:800; cursor:pointer;
+        font-family:inherit; }
+  .btn.go{ color:#fff; background:linear-gradient(135deg,#ff8a5c,#ff5a7a); box-shadow:0 3px 8px rgba(255,90,122,.35); }
+  .btn.go:hover{ filter:brightness(1.05); }
+  .btn.re{ color:#5a6d7e; background:#eef2f6; border:1.5px solid #d3dbe3; }
+  #score{ font-size:16px; font-weight:800; color:#33465a; }
+  #score .good{ color:#2e9e5b; } #score .bad{ color:#e05a7a; }
+
+  .foot{ text-align:center; font-size:12px; color:#a7b4c1; margin-top:14px; }
+  .foot b{ color:#7d8c9b; }
+  svg text{ font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 개념 -->
+  <div class="card">
+    <div class="card-head"><div class="card-title">개념 3 · 진분수의 뺄셈</div><div class="card-tag">초등 3-2 · 교재 11쪽</div></div>
+    <div class="row"><div class="rlabel">원리</div><div class="rbody"><span class="sent" style="font-weight:700;">분모는 그대로 두고 분자끼리 뺍니다.</span></div></div>
+    <div class="row"><div class="rlabel">계산</div><div class="rbody">
+      <div class="steps">
+        <div class="cell pink"><span class="frac"><span class="num">5</span><span class="den">7</span></span></div>
+        <div class="opc">−</div>
+        <div class="cell peach"><span class="frac"><span class="num">2</span><span class="den">7</span></span></div>
+        <div class="opc">=</div>
+        <div class="cell yellow"><span class="frac"><span class="num">5 − 2</span><span class="den">7</span></span></div>
+        <div class="opc">=</div>
+        <div class="cell plain"><span class="frac"><span class="num">3</span><span class="den">7</span></span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 문제 1 (예제) -->
+  <div class="card">
+    <div class="card-head"><div class="card-title">문제 1 · 수직선으로 알아보기</div><div class="card-tag">기본</div></div>
+    <div class="row"><div class="rlabel">구하기</div><div class="rbody"><span class="sent">
+      <span class="frac"><span class="num">7</span><span class="den">8</span></span> 에서
+      <span class="frac"><span class="num">4</span><span class="den">8</span></span> 만큼 뺀 수를 구하세요.</span></div></div>
+    <div class="row"><div class="rlabel">표시</div><div class="rbody">
+      <svg viewBox="0 0 780 118" width="100%" style="max-height:80px;">
+        <defs>
+          <marker id="rr" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c0392b"/></marker>
+          <marker id="br" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#a9702f"/></marker>
+        </defs>
+        <line x1="40" y1="72" x2="744" y2="72" stroke="#4a5b6b" stroke-width="2"/>
+        <g stroke="#4a5b6b" stroke-width="1.4">
+          <line x1="40" y1="64" x2="40" y2="80"/><line x1="128" y1="66" x2="128" y2="78"/>
+          <line x1="216" y1="66" x2="216" y2="78"/><line x1="304" y1="66" x2="304" y2="78"/>
+          <line x1="392" y1="66" x2="392" y2="78"/><line x1="480" y1="66" x2="480" y2="78"/>
+          <line x1="568" y1="66" x2="568" y2="78"/><line x1="656" y1="66" x2="656" y2="78"/>
+          <line x1="744" y1="64" x2="744" y2="80"/>
+        </g>
+        <text x="40" y="98" font-size="14" text-anchor="middle" fill="#6b7a89">0</text>
+        <text x="744" y="98" font-size="14" text-anchor="middle" fill="#6b7a89">1</text>
+        <line x1="40" y1="40" x2="648" y2="40" stroke="#c0392b" stroke-width="2" marker-end="url(#rr)"/>
+        <text x="668" y="34" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="middle">7/8</text>
+        <circle cx="656" cy="72" r="4.5" fill="#a9702f"/>
+        <line x1="656" y1="96" x2="312" y2="96" stroke="#a9702f" stroke-width="2" marker-end="url(#br)"/>
+        <text x="484" y="112" font-size="13" fill="#a9702f" text-anchor="middle">− 4/8</text>
+        <circle cx="304" cy="72" r="4.5" fill="#2e9e5b"/>
+        <text x="304" y="58" font-size="14" fill="#2e9e5b" font-weight="bold" text-anchor="middle">3/8</text>
+      </svg>
+    </div></div>
+    <div class="row"><div class="rlabel">풀이</div><div class="rbody">
+      <div class="steps">
+        <div class="cell pink"><span class="frac"><span class="num">7</span><span class="den">8</span></span></div>
+        <div class="opc">−</div>
+        <div class="cell peach"><span class="frac"><span class="num">4</span><span class="den">8</span></span></div>
+        <div class="opc">=</div>
+        <div class="cell yellow"><span class="frac"><span class="num">7 − 4</span><span class="den">8</span></span></div>
+        <div class="opc">=</div>
+        <div class="cell plain"><span class="frac"><span class="num">3</span><span class="den">8</span></span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 문제 2 (자동채점) -->
+  <div class="card">
+    <div class="card-head"><div class="card-title">문제 2 · 계산해 보기 (직접 풀기)</div><div class="card-tag">실력 · 자동채점</div></div>
+    <div class="row"><div class="rlabel">문제</div><div class="rbody">
+      <div style="width:100%;">
+        <div class="grid">
+          <div class="qi"><span class="qn c1">(1)</span>
+            <span class="frac"><span class="num">3</span><span class="den">5</span></span> −
+            <span class="frac"><span class="num">1</span><span class="den">5</span></span> =
+            <span class="fi"><input class="fnum" inputmode="numeric"><span class="fline"></span><input class="fden" inputmode="numeric"></span>
+            <span class="mark"></span><span class="sol"></span>
+          </div>
+          <div class="qi"><span class="qn c2">(2)</span>
+            <span class="frac"><span class="num">5</span><span class="den">6</span></span> −
+            <span class="frac"><span class="num">2</span><span class="den">6</span></span> =
+            <span class="fi"><input class="fnum" inputmode="numeric"><span class="fline"></span><input class="fden" inputmode="numeric"></span>
+            <span class="mark"></span><span class="sol"></span>
+          </div>
+          <div class="qi"><span class="qn c3">(3)</span>
+            <span class="frac"><span class="num">8</span><span class="den">10</span></span> −
+            <span class="frac"><span class="num">3</span><span class="den">10</span></span> =
+            <span class="fi"><input class="fnum" inputmode="numeric"><span class="fline"></span><input class="fden" inputmode="numeric"></span>
+            <span class="mark"></span><span class="sol"></span>
+          </div>
+          <div class="qi"><span class="qn c4">(4)</span>
+            <span class="frac"><span class="num">9</span><span class="den">11</span></span> −
+            <span class="frac"><span class="num">4</span><span class="den">11</span></span> =
+            <span class="fi"><input class="fnum" inputmode="numeric"><span class="fline"></span><input class="fden" inputmode="numeric"></span>
+            <span class="mark"></span><span class="sol"></span>
+          </div>
+        </div>
+        <div class="barwrap">
+          <button class="btn go" onclick="grade()">채점하기</button>
+          <button class="btn re" onclick="resetAll()">다시 풀기</button>
+          <span id="score"></span>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="foot"><b>CLUMAP RAINBOW</b> · 진분수의 뺄셈 · 자동채점 샘플</div>
+</div>
+
+<script>
+  // 각 문제의 정답 [분자, 분모]
+  const answers = [[2,5],[3,6],[5,10],[5,11]];
+
+  function grade(){
+    const items = document.querySelectorAll('.qi');
+    let correct = 0;
+    items.forEach((q, i) => {
+      const numEl = q.querySelector('.fnum');
+      const denEl = q.querySelector('.fden');
+      const fi = q.querySelector('.fi');
+      const mark = q.querySelector('.mark');
+      const sol = q.querySelector('.sol');
+      const [an, ad] = answers[i];
+
+      const n = parseInt(numEl.value, 10);
+      const d = parseInt(denEl.value, 10);
+      fi.classList.remove('ok','no');
+
+      // 교차곱 비교: 3/6 = 1/2 처럼 값이 같으면 정답 인정
+      const ok = Number.isInteger(n) && Number.isInteger(d) && d !== 0 && (n * ad === an * d);
+
+      if (ok){
+        fi.classList.add('ok'); mark.textContent = '⭕'; mark.style.color = '#2e9e5b';
+        sol.style.display = 'none'; correct++;
+      } else {
+        fi.classList.add('no'); mark.textContent = '❌'; mark.style.color = '#e05a7a';
+        sol.textContent = '정답: ' + an + '/' + ad; sol.style.display = 'inline';
+      }
+    });
+    const s = document.getElementById('score');
+    const cls = correct === items.length ? 'good' : 'bad';
+    s.innerHTML = `${items.length}문항 중 <span class="${cls}">${correct}문항</span> 정답!`
+                + (correct === items.length ? ' 🎉 참 잘했어요!' : '');
+  }
+
+  function resetAll(){
+    document.querySelectorAll('.qi').forEach(q => {
+      q.querySelector('.fnum').value = '';
+      q.querySelector('.fden').value = '';
+      q.querySelector('.fi').classList.remove('ok','no');
+      q.querySelector('.mark').textContent = '';
+      q.querySelector('.sol').style.display = 'none';
+    });
+    document.getElementById('score').textContent = '';
+  }
+</script>
+</body>
+</html>

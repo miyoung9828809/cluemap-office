@@ -1,0 +1,182 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Cluemap Print Console",
+  "schemaVersion": 1,
+  "description": "클루맵 수학 교구 출력 대시보드. 학년(초1~중2) × 대상(학생용/교사용) × 학생 수를 고르면 뽑을 교구북·워크지 목록, 파일명과 인쇄 페이지 범위, 총 매수와 필요한 종이 연수가 계산됨. 출력 완료 체크 기능과 인쇄 설정 안내 포함.",
+  "mcpTools": [],
+  "mcpServerNames": []
+}
+</script>
+<html lang="ko"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>클루맵 교구 출력 대시보드</title><style>
+:root{--surf:#FCFCFB;--ink:#22201D;--ink2:#4A453E;--mut:#807A72;--line:#E8E4DE;--bg:#F7F6F3;
+ --blue:#2E5FB0;--orange:#D08A2A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.6;
+ font-family:'Pretendard','Noto Sans KR',-apple-system,'Malgun Gothic',sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:12px}
+.brand{font-size:12.5px;font-weight:800;letter-spacing:1.2px;color:#8E2E4A}
+header.top h1{margin:3px 0 5px;font-size:24px;letter-spacing:-.4px}
+header.top .sub{color:var(--mut);font-size:13px}
+.ctl{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin:18px 0 4px;
+ background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cg{display:flex;flex-direction:column;gap:6px}
+.cg .lb{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.3px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.tab{font:inherit;font-size:13.5px;font-weight:600;padding:6px 14px;cursor:pointer;
+ border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:999px;transition:.12s}
+.tab:hover{border-color:#B9B1A6;color:var(--ink)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 18px;cursor:pointer;
+ border:0;background:#fff;color:var(--mut)}
+.seg button.on{color:#fff}
+.seg button.on[data-v="stu"]{background:var(--blue)}
+.seg button.on[data-v="tea"]{background:var(--orange)}
+.num{font:inherit;font-size:14px;width:78px;padding:6px 9px;border:1px solid var(--line);
+ border-radius:7px;background:#fff;color:var(--ink);text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:9px;padding:13px 15px}
+.kpi .n{font-size:25px;font-weight:800;letter-spacing:-1px;line-height:1.15}
+.kpi .n small{font-size:13px;font-weight:700;margin-left:2px}
+.kpi .l{font-size:12px;color:var(--mut);margin-top:2px}
+.kpi .d{font-size:11.5px;color:#9A938A;margin-top:3px}
+h2.sec{font-size:16px;margin:26px 0 3px;display:flex;align-items:center;gap:8px}
+h2.sec .bd{width:4px;height:16px;border-radius:2px;display:inline-block}
+h2.sec .cnt{font-size:12.5px;color:var(--mut);font-weight:400}
+p.hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
+.tw{border:1px solid var(--line);border-radius:9px;background:var(--surf);overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th{background:#F3F1EC;text-align:left;padding:9px 11px;font-size:11.5px;color:var(--ink2);
+ font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid #F0EDE7;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr.done td{opacity:.42}
+td.ck{width:34px;text-align:center}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);cursor:pointer}
+td.cd{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.pg{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.pp{color:var(--mut);font-size:12px;white-space:nowrap}
+td.tl{color:var(--mut);font-size:12px}
+.file{background:#F3F1EC;border-radius:6px;padding:7px 11px;font-size:12.5px;color:var(--ink2);
+ margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.file b{font-weight:700;color:var(--ink)}
+.warn{background:#FBF7EC;border-left:3px solid #E0C98A;padding:13px 16px;border-radius:0 6px 6px 0;
+ margin-top:24px;font-size:13px;color:#6B5A2E}
+.warn b{color:#8A6B1F}
+.warn ul{margin:7px 0 0;padding-left:18px} .warn li{margin-bottom:3px}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;
+ color:#9A938A;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media print{.ctl,.warn,footer{display:none} body{background:#fff}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand">클루맵</div>
+<h1>수학 교구 출력 대시보드</h1>
+<div class="sub">학년과 대상을 고르면 무엇을 몇 장 뽑을지, 어느 파일 몇 페이지인지 나옵니다</div></header>
+
+<div class="ctl">
+ <div class="cg"><span class="lb">학년</span><div class="tabs" id="tabs"></div></div>
+ <div class="cg"><span class="lb">대상</span>
+  <div class="seg"><button data-v="stu" class="on">학생용</button><button data-v="tea">교사용</button></div>
+ </div>
+ <div class="cg"><span class="lb">학생 수</span>
+  <input class="num" id="cnt" type="number" min="1" max="60" value="8"></div>
+</div>
+
+<div class="kpis" id="kpi"></div>
+
+<h2 class="sec"><span class="bd" style="background:var(--blue)"></span>교구북 <span class="cnt" id="kc"></span></h2>
+<p class="hint">자르는 것입니다. 200g 이상 종이를 쓰고, 학생마다 한 부씩 뽑습니다.</p>
+<div class="file" id="kf"></div>
+<div class="tw"><table><thead><tr><th class="ck">✓</th><th style="width:11%">코드</th>
+<th>교구</th><th style="width:14%">종이</th><th style="width:9%">쪽</th></tr></thead>
+<tbody id="kb"></tbody></table></div>
+
+<h2 class="sec"><span class="bd" id="wbd"></span>활용 워크지 <span class="cnt" id="wc"></span></h2>
+<p class="hint" id="wh"></p>
+<div class="file" id="wf"></div>
+<div class="tw"><table><thead><tr><th class="ck">✓</th><th style="width:11%">코드</th>
+<th>제목</th><th style="width:26%">쓰는 교구</th><th style="width:9%">쪽</th></tr></thead>
+<tbody id="wb"></tbody></table></div>
+
+<div class="warn"><b>인쇄할 때 이것만 지키면 됩니다</b>
+<ul>
+<li>배율 <b>100%</b> — "페이지에 맞춤 / 축소하여 맞춤"은 반드시 끕니다. 켜져 있으면 94~97%로 줄어 조각이 안 맞습니다.</li>
+<li>교구북 2-05(탱그램) 아래 <b>10cm 눈금자</b>로 배율을 먼저 확인하세요.</li>
+<li>조작 교구는 200g 이상, 활동지는 120g. 각도기·대칭 확인판·직선 스트립은 OHP 필름.</li>
+<li>중1 전개도와 6학년 전개도는 실패하면 다시 못 만듭니다 — <b>1.5배로 여유분</b>을 뽑으세요.</li>
+</ul></div>
+
+<footer><span>클루맵 · 교구 출력 대시보드</span>
+<span>체크 표시는 이 창을 닫으면 지워집니다</span></footer>
+</div>
+<script>
+const D = {"grade": {"1": "초1", "2": "초2", "3": "초3", "4": "초4", "5": "초5", "6": "초6", "7": "중1", "8": "중2"}, "kit": {"1": {"file": "1학년_교구북_7장.pdf", "pages": [{"p": 1, "code": "1-01", "title": "텐프레임 판", "paper": "200g 이상"}, {"p": 2, "code": "1-02", "title": "수 세기 칩", "paper": "200g 이상"}, {"p": 3, "code": "1-03", "title": "100수판", "paper": "200g 이상 · 코팅 권장"}, {"p": 4, "code": "1-04", "title": "가르기·모으기 판", "paper": "180g 이상"}, {"p": 5, "code": "1-05", "title": "시계판 + 침", "paper": "200g 이상"}, {"p": 6, "code": "1-06", "title": "모양 분류 카드", "paper": "200g 이상"}, {"p": 7, "code": "1-07", "title": "규칙 패턴 스트립", "paper": "120g 이상"}]}, "2": {"file": "2학년_교구북.pdf", "pages": [{"p": 1, "code": "2-01", "title": "낱개·십 수모형", "paper": "200g 이상"}, {"p": 2, "code": "2-02", "title": "백 모형 (10×10cm)", "paper": "200g 이상"}, {"p": 3, "code": "2-03", "title": "백 모형 (10×10cm)", "paper": "200g 이상"}, {"p": 4, "code": "2-04", "title": "자리값 매트", "paper": "180g 이상"}, {"p": 5, "code": "2-05", "title": "탱그램 (칠교) 10cm", "paper": "200g 이상"}, {"p": 6, "code": "2-06", "title": "곱셈 배열판 + 가림판", "paper": "180g 이상"}, {"p": 7, "code": "2-07", "title": "곱셈구구 카드 (2~5단)", "paper": "200g 이상"}, {"p": 8, "code": "2-08", "title": "곱셈구구 카드 (6~9단)", "paper": "200g 이상"}, {"p": 9, "code": "2-09", "title": "시계판 5분 눈금", "paper": "200g 이상"}, {"p": 10, "code": "2-10", "title": "cm 자", "paper": "200g 이상"}, {"p": 11, "code": "2-11", "title": "표·그래프 판", "paper": "120g 이상"}]}, "3": {"file": "3학년_교구북.pdf", "pages": [{"p": 1, "code": "3-01", "title": "분수 원판 (1·2·3·4등분)", "paper": "200g 이상"}, {"p": 2, "code": "3-02", "title": "분수 원판 (5·6·8·10등분)", "paper": "200g 이상"}, {"p": 3, "code": "3-03", "title": "분수 원판 (12등분) + 등가분수 판", "paper": "200g 이상"}, {"p": 4, "code": "3-04", "title": "분수 막대", "paper": "200g 이상"}, {"p": 5, "code": "3-05", "title": "소수 모형 (0.1 · 0.01)", "paper": "180g 이상"}, {"p": 6, "code": "3-06", "title": "시계판 (시·분·초)", "paper": "200g 이상"}, {"p": 7, "code": "3-07", "title": "직각 조각 + 원 활동판", "paper": "180g 이상"}, {"p": 8, "code": "3-08", "title": "들이·무게 단위 카드", "paper": "200g 이상"}]}, "4": {"file": "4학년_교구북.pdf", "pages": [{"p": 1, "code": "4-01", "title": "각도기", "paper": "OHP 필름 또는 200g"}, {"p": 2, "code": "4-02", "title": "패턴블록 A (정삼각형·정사각형)", "paper": "200g 이상"}, {"p": 3, "code": "4-03", "title": "패턴블록 B (사다리꼴·마름모·정육각형)", "paper": "200g 이상"}, {"p": 4, "code": "4-04", "title": "도형 이동 격자판", "paper": "180g 이상"}, {"p": 5, "code": "4-05", "title": "이동용 도형 조각", "paper": "200g 이상"}, {"p": 6, "code": "4-06", "title": "삼각형·사각형 분류 카드", "paper": "200g 이상"}, {"p": 7, "code": "4-07", "title": "분수 띠 (동분모 덧셈·뺄셈)", "paper": "200g 이상"}, {"p": 8, "code": "4-08", "title": "소수 100칸판", "paper": "180g 이상"}, {"p": 9, "code": "4-09", "title": "막대·꺾은선 그래프 판", "paper": "120g 이상"}, {"p": 10, "code": "4-10", "title": "등호 균형판 + 수 카드", "paper": "180g 이상"}, {"p": 11, "code": "4-11", "title": "점의 이동판 + 지시 카드", "paper": "180g 이상"}]}, "5": {"file": "5학년_교구북.pdf", "pages": [{"p": 1, "code": "5-01", "title": "분수 타일 (분모 1~12)", "paper": "200g 이상"}, {"p": 2, "code": "5-02", "title": "분수 타일 (분모 1~12)", "paper": "200g 이상"}, {"p": 3, "code": "5-03", "title": "1cm² 격자판 + 넓이 타일", "paper": "200g 이상"}, {"p": 4, "code": "5-04", "title": "넓이 유도 조각 A (평행사변형)", "paper": "200g 이상"}, {"p": 5, "code": "5-05", "title": "넓이 유도 조각 B (삼각형·사다리꼴)", "paper": "200g 이상"}, {"p": 6, "code": "5-06", "title": "100수판 (약수·배수)", "paper": "120g 이상"}, {"p": 7, "code": "5-07", "title": "선대칭·점대칭 활동판", "paper": "120g 이상"}, {"p": 8, "code": "5-08", "title": "대칭 확인판", "paper": "OHP 필름"}, {"p": 9, "code": "5-09", "title": "정육면체 전개도", "paper": "200g 이상"}, {"p": 10, "code": "5-10", "title": "직육면체 전개도", "paper": "200g 이상"}, {"p": 11, "code": "5-11", "title": "확률 스피너", "paper": "200g 이상"}, {"p": 12, "code": "5-12", "title": "어림 수직선 판 + 규칙 카드", "paper": "180g 이상"}]}, "6": {"file": "6학년_교구북.pdf", "pages": [{"p": 1, "code": "6-01", "title": "삼각기둥 전개도", "paper": "200g 이상"}, {"p": 2, "code": "6-02", "title": "사각기둥 전개도", "paper": "200g 이상"}, {"p": 3, "code": "6-03", "title": "삼각뿔·사각뿔 전개도", "paper": "200g 이상"}, {"p": 4, "code": "6-04", "title": "원기둥 전개도", "paper": "200g 이상"}, {"p": 5, "code": "6-05", "title": "원뿔 전개도", "paper": "200g 이상"}, {"p": 6, "code": "6-06", "title": "쌓기나무 큐브 (1/2)", "paper": "200g 이상"}, {"p": 7, "code": "6-07", "title": "쌓기나무 큐브 (2/2)", "paper": "200g 이상"}, {"p": 8, "code": "6-08", "title": "쌓기나무 위·앞·옆 활동지", "paper": "120g 이상"}, {"p": 9, "code": "6-09", "title": "이중 수직선 판", "paper": "180g 이상"}, {"p": 10, "code": "6-10", "title": "원의 넓이 유도판 (16등분)", "paper": "200g 이상"}, {"p": 11, "code": "6-11", "title": "띠그래프·원그래프 판", "paper": "120g 이상"}]}, "7": {"file": "중1_교구북.pdf", "pages": [{"p": 1, "code": "M1-01", "title": "정수 칩 (+1 / −1)", "paper": "200g 이상"}, {"p": 2, "code": "M1-02", "title": "수직선 띠 + 이동 화살표", "paper": "200g 이상"}, {"p": 3, "code": "M1-03", "title": "소인수 카드 + 인수 나무판", "paper": "200g 이상"}, {"p": 4, "code": "M1-04", "title": "대수 타일", "paper": "200g 이상"}, {"p": 5, "code": "M1-05", "title": "등식 균형판 + x 카드", "paper": "180g 이상"}, {"p": 6, "code": "M1-06", "title": "좌표평면판 + 점 말", "paper": "180g 이상"}, {"p": 7, "code": "M1-07", "title": "합동 조건 카드 + 작도 연습판", "paper": "200g 이상"}, {"p": 8, "code": "M1-08", "title": "부채꼴 각도판 + 회전체 카드", "paper": "200g 이상"}, {"p": 9, "code": "M1-09", "title": "자료 카드 + 도수분포·히스토그램 판", "paper": "120g 이상"}]}, "8": {"file": "중2_교구북.pdf", "pages": [{"p": 1, "code": "M2-01", "title": "유리수·순환소수 짝맞추기 카드", "paper": "200g 이상"}, {"p": 2, "code": "M2-02", "title": "곱셈 넓이 틀", "paper": "180g 이상"}, {"p": 3, "code": "M2-03", "title": "부등식 수직선 + 마커·해 영역 띠", "paper": "200g 이상"}, {"p": 4, "code": "M2-04", "title": "직선 스트립", "paper": "OHP 필름 권장"}, {"p": 5, "code": "M2-05", "title": "기울기 삼각형 + y절편 이동자", "paper": "200g 이상"}, {"p": 6, "code": "M2-06", "title": "사각형 관계도 + 성질 카드", "paper": "200g 이상"}, {"p": 7, "code": "M2-07", "title": "닮음 조각 (닮음비 1:2)", "paper": "200g 이상"}, {"p": 8, "code": "M2-08", "title": "피타고라스 증명판", "paper": "200g 이상"}, {"p": 9, "code": "M2-09", "title": "수형도 판 + 스피너·주사위", "paper": "180g 이상"}]}}, "ws": {"1": {"stu": "활용워크지_1-3학년.pdf", "tea": "활용워크지_1-3학년_교사용.pdf", "pages": [{"p": 1, "code": "W1-1", "title": "10 만들기", "tools": ["1-01", "1-02"]}, {"p": 2, "code": "W1-2", "title": "가르기와 모으기", "tools": ["1-04", "1-02"]}, {"p": 3, "code": "W1-3", "title": "몇 시와 몇 시 30분", "tools": ["1-05"]}, {"p": 4, "code": "W1-4", "title": "규칙 찾기", "tools": ["1-07", "1-06"]}, {"p": 5, "code": "W1-5", "title": "분류하고 세어 보기", "tools": ["1-06"]}]}, "2": {"stu": "활용워크지_1-3학년.pdf", "tea": "활용워크지_1-3학년_교사용.pdf", "pages": [{"p": 6, "code": "W2-1", "title": "세 자리 수", "tools": ["2-01", "2-02", "2-03", "2-04"]}, {"p": 7, "code": "W2-2", "title": "받아올림과 받아내림", "tools": ["2-01", "2-04"]}, {"p": 8, "code": "W2-3", "title": "곱셈 배열", "tools": ["2-06", "2-07", "2-08"]}, {"p": 9, "code": "W2-4", "title": "시각과 시간", "tools": ["2-09"]}, {"p": 10, "code": "W2-5", "title": "칠교 놀이", "tools": ["2-05"]}, {"p": 11, "code": "W2-8", "title": "길이 재기 (cm · m)", "tools": ["2-10"]}, {"p": 12, "code": "W2-6", "title": "규칙 찾기", "tools": ["1-03", "1-07"]}, {"p": 13, "code": "W2-7", "title": "표와 그래프", "tools": ["2-11"]}]}, "3": {"stu": "활용워크지_1-3학년.pdf", "tea": "활용워크지_1-3학년_교사용.pdf", "pages": [{"p": 14, "code": "W3-1", "title": "분수 알아보기", "tools": ["3-01", "3-02", "3-03"]}, {"p": 15, "code": "W3-2", "title": "크기가 같은 분수", "tools": ["3-04"]}, {"p": 16, "code": "W3-3", "title": "소수 알아보기", "tools": ["3-05"]}, {"p": 17, "code": "W3-4", "title": "시간의 덧셈과 뺄셈", "tools": ["3-06"]}, {"p": 18, "code": "W3-5", "title": "들이와 무게", "tools": ["3-08"]}, {"p": 19, "code": "W3-8", "title": "평면도형과 원", "tools": ["3-07"]}, {"p": 20, "code": "W3-7", "title": "그림그래프", "tools": ["2-11"]}, {"p": 21, "code": "W3-6", "title": "규칙을 식으로 나타내기", "tools": ["2-06", "1-03"]}]}, "4": {"stu": "활용워크지_4-6학년.pdf", "tea": "활용워크지_4-6학년_교사용.pdf", "pages": [{"p": 1, "code": "W4-1", "title": "각도 재기", "tools": ["4-01"]}, {"p": 2, "code": "W4-2", "title": "패턴블록으로 각 알아내기", "tools": ["4-02", "4-03"]}, {"p": 3, "code": "W4-3", "title": "도형의 이동", "tools": ["4-04", "4-05"]}, {"p": 4, "code": "W4-4", "title": "삼각형과 사각형 분류", "tools": ["4-06"]}, {"p": 5, "code": "W4-5", "title": "분수의 덧셈과 뺄셈", "tools": ["4-07"]}, {"p": 6, "code": "W4-6", "title": "등호와 동치 관계", "tools": ["4-10"]}, {"p": 7, "code": "W4-7", "title": "평면에서 점의 이동", "tools": ["4-11"]}, {"p": 8, "code": "W4-8", "title": "막대·꺾은선 그래프", "tools": ["4-09"]}, {"p": 9, "code": "W4-9", "title": "소수의 덧셈과 뺄셈", "tools": ["4-08"]}]}, "5": {"stu": "활용워크지_4-6학년.pdf", "tea": "활용워크지_4-6학년_교사용.pdf", "pages": [{"p": 10, "code": "W5-1", "title": "약수와 배수", "tools": ["5-06"]}, {"p": 11, "code": "W5-2", "title": "통분과 분수의 계산", "tools": ["5-01", "5-02"]}, {"p": 12, "code": "W5-3", "title": "넓이 공식 끌어내기", "tools": ["5-03", "5-04", "5-05"]}, {"p": 13, "code": "W5-4", "title": "합동과 대칭", "tools": ["5-07", "5-08"]}, {"p": 14, "code": "W5-5", "title": "직육면체와 정육면체", "tools": ["5-09", "5-10"]}, {"p": 15, "code": "W5-6", "title": "수의 범위와 어림하기", "tools": ["5-12"]}, {"p": 16, "code": "W5-7", "title": "규칙과 대응", "tools": ["1-03"]}, {"p": 17, "code": "W5-8", "title": "평균과 가능성", "tools": ["5-11"]}]}, "6": {"stu": "활용워크지_4-6학년.pdf", "tea": "활용워크지_4-6학년_교사용.pdf", "pages": [{"p": 18, "code": "W6-1", "title": "각기둥과 각뿔", "tools": ["6-01", "6-02", "6-03"]}, {"p": 19, "code": "W6-2", "title": "원기둥과 원뿔", "tools": ["6-04", "6-05"]}, {"p": 20, "code": "W6-3", "title": "공간과 입체", "tools": ["6-06", "6-07", "6-08"]}, {"p": 21, "code": "W6-4", "title": "비와 비율·비례식", "tools": ["6-09"]}, {"p": 22, "code": "W6-5", "title": "원의 넓이", "tools": ["6-10"]}, {"p": 23, "code": "W6-6", "title": "여러 가지 그래프", "tools": ["6-11"]}, {"p": 24, "code": "W6-7", "title": "분수와 소수의 나눗셈", "tools": ["5-01", "3-05"]}]}, "7": {"stu": "중1_활용워크지.pdf", "tea": "중1_활용워크지_교사용.pdf", "pages": [{"p": 1, "code": "MW1-1", "title": "정수의 덧셈과 뺄셈", "tools": ["M1-01", "M1-02"]}, {"p": 2, "code": "MW1-2", "title": "소인수분해", "tools": ["M1-03"]}, {"p": 3, "code": "MW1-3", "title": "문자의 사용과 일차식", "tools": ["M1-04"]}, {"p": 4, "code": "MW1-4", "title": "일차방정식", "tools": ["M1-05", "M1-04"]}, {"p": 5, "code": "MW1-5", "title": "좌표평면과 그래프", "tools": ["M1-06"]}, {"p": 6, "code": "MW1-6", "title": "평면도형과 입체도형", "tools": ["M1-08", "M1-07"]}, {"p": 7, "code": "MW1-7", "title": "대푯값과 도수분포", "tools": ["M1-09"]}]}, "8": {"stu": "중2_활용워크지.pdf", "tea": "중2_활용워크지_교사용.pdf", "pages": [{"p": 1, "code": "MW2-1", "title": "유리수와 순환소수", "tools": ["M2-01"]}, {"p": 2, "code": "MW2-2", "title": "식의 계산", "tools": ["M2-02", "M1-04"]}, {"p": 3, "code": "MW2-3", "title": "일차부등식", "tools": ["M2-03"]}, {"p": 4, "code": "MW2-4", "title": "연립일차방정식", "tools": ["M2-04", "M1-06"]}, {"p": 5, "code": "MW2-5", "title": "일차함수와 그래프", "tools": ["M2-05", "M1-06"]}, {"p": 6, "code": "MW2-6", "title": "사각형의 성질과 닮음", "tools": ["M2-06", "M2-07"]}, {"p": 7, "code": "MW2-7", "title": "피타고라스 정리", "tools": ["M2-08"]}, {"p": 8, "code": "MW2-8", "title": "경우의 수와 확률", "tools": ["M2-09"]}]}}};
+let G = 1, T = "stu";
+const done = {};                       // 메모리에만 보관
+const $ = id => document.getElementById(id);
+
+function tabs() {
+  $("tabs").innerHTML = Object.keys(D.grade).map(g =>
+    `<button class="tab${+g===G?" on":""}" data-g="${g}">${D.grade[g]}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b =>
+    b.onclick = () => { G = +b.dataset.g; render(); });
+}
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function render() {
+  tabs();
+  document.querySelectorAll(".seg button").forEach(b =>
+    b.classList.toggle("on", b.dataset.v === T));
+  const kit = D.kit[G], ws = D.ws[G];
+  const n = Math.max(1, Math.min(60, +$("cnt").value || 1));
+  const kn = kit.pages.length, wn = ws.pages.length;
+  const wCopies = (T === "tea") ? 1 : n;
+  const total = kn * n + wn * wCopies;
+  const col = T === "tea" ? "var(--orange)" : "var(--blue)";
+  $("wbd").style.background = col;
+
+  $("kpi").innerHTML = `
+   <div class="kpi"><div class="n">${kn}<small>장</small></div><div class="l">교구북 원본</div>
+    <div class="d">1인 1부 → ${kn*n}장</div></div>
+   <div class="kpi"><div class="n">${wn}<small>장</small></div><div class="l">워크지 원본</div>
+    <div class="d">${T==="tea"?"교사용은 1부만":"1인 1부 → "+wn*n+"장"}</div></div>
+   <div class="kpi"><div class="n" style="color:${col}">${total}<small>장</small></div>
+    <div class="l">이번 출력 총 매수</div><div class="d">학생 ${n}명 기준</div></div>
+   <div class="kpi"><div class="n">${Math.ceil(total/500)}<small>연</small></div>
+    <div class="l">필요한 종이 (500장 기준)</div><div class="d">여유분 별도</div></div>`;
+
+  $("kc").textContent = `${kn}장`;
+  $("kf").innerHTML = `<span>파일 · <b>${esc(kit.file)}</b></span><span>전체 ${kn}쪽 · 학년 전용 파일이라 통째로 뽑으면 됩니다</span>`;
+  $("kb").innerHTML = kit.pages.map(p => {
+    const k = `k${G}-${p.p}`;
+    return `<tr class="${done[k]?"done":""}"><td class="ck"><input type="checkbox" data-k="${k}"
+      ${done[k]?"checked":""}></td><td class="cd" style="color:${"var(--blue)"}">${esc(p.code)}</td>
+      <td>${esc(p.title)}</td><td class="pp">${esc(p.paper)}</td><td class="pg">${p.p}쪽</td></tr>`;
+  }).join("");
+
+  const wfile = T === "tea" ? ws.tea : ws.stu;
+  const lo = ws.pages[0].p, hi = ws.pages[ws.pages.length-1].p;
+  $("wc").textContent = `${wn}장`;
+  $("wh").textContent = T === "tea"
+    ? "학생용과 같은 지면에 정답이 붉게 인쇄되고 지도 포인트가 붙습니다. 강사용이라 1부면 됩니다."
+    : "쓰는 것입니다. 120g 종이로 충분하고, 차시마다 한 장씩 빼주세요.";
+  $("wf").innerHTML = `<span>파일 · <b>${esc(wfile)}</b></span>
+    <span>인쇄 범위 <b>${lo} – ${hi}쪽</b> · 여러 학년이 한 파일에 있으니 범위를 지정하세요</span>`;
+  $("wb").innerHTML = ws.pages.map(p => {
+    const k = `w${G}-${T}-${p.p}`;
+    return `<tr class="${done[k]?"done":""}"><td class="ck"><input type="checkbox" data-k="${k}"
+      ${done[k]?"checked":""}></td><td class="cd" style="color:${col}">${esc(p.code)}</td>
+      <td>${esc(p.title)}</td><td class="tl">${p.tools.map(esc).join(" · ")}</td>
+      <td class="pg">${p.p}쪽</td></tr>`;
+  }).join("");
+
+  document.querySelectorAll('input[type=checkbox][data-k]').forEach(c =>
+    c.onchange = () => { done[c.dataset.k] = c.checked; render(); });
+}
+document.querySelectorAll(".seg button").forEach(b =>
+  b.onclick = () => { T = b.dataset.v; render(); });
+$("cnt").oninput = render;
+render();
+</script></body></html>
